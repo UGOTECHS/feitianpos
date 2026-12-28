@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POS Integration API v1.2.27 — Worldline Payment Terminal</title>
+<title>POS Integration API v1.3.28 — Feitian Payment Terminal</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
@@ -488,21 +488,17 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
 </button>
 <div class="sidebar-overlay" id="overlay"></div>
 
-<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<!--  SIDEBAR  -->
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <div class="sh-brand">
       <span class="sh-mark" aria-hidden="true"></span>
       <div class="sh-text">
         <span class="sh-title">POS Integration API</span>
-        <span class="sh-subtitle">Payment Terminal</span>
+        <span class="sh-subtitle">Feitian</span>
       </div>
     </div>
-    <div class="version-switcher" role="group" aria-label="API version">
-      <a class="version-pill active" href="index.html" data-version="1.2.27">v1.2.27</a>
-      <a class="version-pill" href="posintegration-doc-v1-2-28.html" data-version="1.2.28">v1.2.28</a>
-    </div>
-    <span class="sh-firmware">QA_1.2.27.48</span>
+    <span class="sh-firmware">QA_1.3.28</span>
   </div>
 
   <div class="nav-group">
@@ -518,6 +514,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   <div class="nav-group">
     <div class="nav-group-title">Merchants &amp; General</div>
     <div class="nav-item" data-target="merchantlist"><span class="method-badge getpost">G/P</span>Get Merchant List</div>
+    <div class="nav-item" data-target="getallowedtransactions"><span class="method-badge">POST</span>Get Allowed Transactions</div>
     <div class="nav-item" data-target="healthcheck"><span class="method-badge get">GET</span>Health Check</div>
     <div class="nav-item" data-target="bringapptoforeground"><span class="method-badge">POST</span>Bring App to Foreground</div>
   </div>
@@ -542,6 +539,11 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   </div>
 
   <div class="nav-group">
+    <div class="nav-group-title">Alternative Payments</div>
+    <div class="nav-item" data-target="apmtransaction"><span class="method-badge">POST</span>APM Transaction</div>
+  </div>
+
+  <div class="nav-group">
     <div class="nav-group-title">Reprint &amp; Cards</div>
     <div class="nav-item" data-target="reprintauth"><span class="method-badge">POST</span>Re-print Auth</div>
     <div class="nav-item" data-target="reprintreceipt"><span class="method-badge">POST</span>Reprint Receipt</div>
@@ -562,6 +564,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     <div class="nav-item" data-target="canceltransaction"><span class="method-badge getpost">G/P</span>Cancel Transaction</div>
     <div class="nav-item" data-target="querytransaction"><span class="method-badge get">GET</span>Query Transaction</div>
     <div class="nav-item" data-target="offlinetransmission"><span class="method-badge">POST</span>Offline Transmission</div>
+    <div class="nav-item" data-target="querystoredtransaction"><span class="method-badge">POST</span>Query Store Transaction</div>
+    <div class="nav-item" data-target="dumplogs"><span class="method-badge">POST</span>Dump Logs</div>
     <div class="nav-item" data-target="remotekeyinjection"><span class="method-badge">POST</span>Remote Key Injection</div>
   </div>
 
@@ -584,7 +588,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   </div>
 </nav>
 
-<!-- ══════════════════ MAIN ══════════════════ -->
+<!--  MAIN  -->
 <div class="main-wrapper">
 
   <div class="page-hero">
@@ -594,16 +598,16 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <div class="hero-eyebrow">REST API Specification</div>
         <h1>POS Integration API</h1>
         <div class="hero-meta">
-          <span class="hero-badge">API v1.2.27</span>
-          <span class="hero-badge">QA_1.2.27.48</span>
-          <span class="hero-badge hero-badge-muted">2026-10-19</span>
+          <span class="hero-badge">API v1.3.28</span>
+          <span class="hero-badge">Feitian</span>
+          <span class="hero-badge">QA_1.3.28</span>
         </div>
-        <p class="hero-desc">REST API specification for integrating a third-party POS system with a payment terminal over a local network. Covers all transaction types, receipt options, async mode, and signature approval flow.</p>
+        <p class="hero-desc">REST API specification for integrating a third-party POS system with a Feitian payment terminal over a local network. Covers all transaction types, receipt options, async mode, and signature approval flow.</p>
       </div>
     </div>
   </div>
 
-  <!-- ══ OVERVIEW: INTRO ══ -->
+  <!--  OVERVIEW: INTRO  -->
   <div class="section-container overview-section" id="overview-intro">
     <div class="middle-col">
       <h2 class="section-title">Introduction</h2>
@@ -629,17 +633,17 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <li>Configure the terminal <strong>IP address and port</strong> on the local network (the base endpoint of the Payment app).</li>
         <li>Generate a <strong>sessionId</strong> (UUID, max 36 characters) — unique for each transaction request.</li>
         <li>(Optional) Add the <code>X-API-KEY</code> header if TMS request authorization is configured.</li>
-        <li>Construct the request URI and POST or GET to the appropriate endpoint — see <a class="doc-table-ref" href="#overview-apirequests">API Requests</a> below.</li>
+        <li>Construct the request URI and POST or GET to the appropriate endpoint — see <a class="doc-table-ref" href="#overview-apirequests">API Requests</a>  below.</li>
       </ol>
     </div>
   </div>
 
-  <!-- ══ OVERVIEW: SYNC VS ASYNC ══ -->
+  <!--  OVERVIEW: SYNC VS ASYNC  -->
   <div class="section-container overview-section" id="overview-syncasync">
     <div class="middle-col">
       <h2 class="section-title">Sync vs Async Mode</h2>
       <div class="section-desc">
-        <p>Transaction requests support two communication modes. The default is synchronous (<code>AsyncMode: "0"</code>). Set <code>AsyncMode: "1"</code> to use async mode — the terminal returns an immediate status acknowledgement and the client polls <code>querytransaction</code> for the final result.</p>
+        <p>Transaction requests support two communication modes. The default is synchronous (<code>AsyncMode</code> disabled). Set <code>AsyncMode</code> enabled to use async mode — the terminal returns an immediate status acknowledgement and the client polls <code>querytransaction</code> for the final result.</p>
       </div>
 
       <div class="table-label">Synchronous — default (all endpoints)</div>
@@ -662,7 +666,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <rect x="120" y="100" width="20" height="120" rx="3" fill="#EAF5F1" stroke="#B5D8D8" stroke-width="0.5"/>
           <rect x="545" y="120" width="20" height="80" rx="3" fill="#EAF5F1" stroke="#B5D8D8" stroke-width="0.5"/>
           <line x1="140" y1="112" x2="545" y2="112" stroke="#00a26d" stroke-width="1.5" marker-end="url(#seq-arr)"/>
-          <text x="342" y="106" text-anchor="middle" font-size="8" fill="#00774F" font-family="monospace">POST /v1/sessions/{{sessionId}}/{{endpoint}}  (AsyncMode: "0")</text>
+          <text x="342" y="106" text-anchor="middle" font-size="8" fill="#00774F" font-family="monospace">POST /v1/sessions/{{sessionId}}/{{endpoint}}  (AsyncMode: disabled)</text>
           <text x="342" y="148" text-anchor="middle" font-size="8" fill="#666">terminal processes request...</text>
           <text x="90" y="175" text-anchor="middle" font-size="7" fill="#888">blocking</text>
           <line x1="130" y1="155" x2="130" y2="185" stroke="#B5D8D8" stroke-width="0.5" stroke-dasharray="2 2"/>
@@ -678,7 +682,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <h4>Summary</h4>
         <ul>
           <li>Default mode for all endpoints — transaction and non-transaction.</li>
-          <li><code>AsyncMode</code> default value is <code>"0"</code>.</li>
+          <li><code>AsyncMode</code> defaults to disabled.</li>
           <li>POS waits and blocks until the HTTP response arrives.</li>
           <li>Single request → single response.</li>
         </ul>
@@ -688,13 +692,13 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <div class="section-desc"><p>Transactions in async mode allow the merchant to call the API to start the transaction and receive its status immediately, without waiting for the POS terminal to complete the transaction for a final response. The client retrieves the current status by calling <code>querytransaction</code>.</p></div>
       <div class="seq-diagram-wrap">
         <svg viewBox="0 0 680 600" role="img" aria-label="Async mode sequence diagram">
-          <title>Async mode — transaction endpoints only (AsyncMode: "1")</title>
+          <title>Async mode — transaction endpoints only (AsyncMode: enabled)</title>
           <defs>
             <marker id="seq-arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </marker>
           </defs>
-          <text x="340" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#1A1A1A">Async mode — transaction endpoints only (AsyncMode: "1")</text>
+          <text x="340" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#1A1A1A">Async mode — transaction endpoints only (AsyncMode: enabled)</text>
           <rect x="40" y="36" width="130" height="32" rx="6" fill="#FFFFFF" stroke="#B5D8D8" stroke-width="1"/>
           <text x="105" y="57" text-anchor="middle" font-size="10" font-weight="700" fill="#1A1A1A">POS client</text>
           <rect x="510" y="36" width="140" height="32" rx="6" fill="#FFFFFF" stroke="#B5D8D8" stroke-width="1"/>
@@ -704,7 +708,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <rect x="95" y="90" width="20" height="28" rx="3" fill="#EAF5F1" stroke="#B5D8D8" stroke-width="0.5"/>
           <rect x="570" y="100" width="20" height="18" rx="3" fill="#EAF5F1" stroke="#B5D8D8" stroke-width="0.5"/>
           <line x1="115" y1="100" x2="570" y2="100" stroke="#00a26d" stroke-width="1.5" marker-end="url(#seq-arr2)"/>
-          <text x="342" y="95" text-anchor="middle" font-size="8" fill="#00774F" font-family="monospace">POST /v1/sessions/{{sessionId}}/transaction  (AsyncMode: "1")</text>
+          <text x="342" y="95" text-anchor="middle" font-size="8" fill="#00774F" font-family="monospace">POST /v1/sessions/{{sessionId}}/transaction  (AsyncMode: enabled)</text>
           <line x1="570" y1="118" x2="115" y2="118" stroke="#00774F" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#seq-arr2)"/>
           <text x="342" y="134" text-anchor="middle" font-size="8" fill="#555">Immediate — ResponseType: "querytransaction"  Status: 2 (Initializing transaction)</text>
           <rect x="490" y="144" width="160" height="36" rx="4" fill="#FFFFFF" stroke="#B5D8D8" stroke-width="0.5" stroke-dasharray="3 2"/>
@@ -730,9 +734,9 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <line x1="570" y1="340" x2="115" y2="340" stroke="#00774F" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#seq-arr2)"/>
           <text x="342" y="358" text-anchor="middle" font-size="8" fill="#024042" font-weight="600">Status: 11 — Waiting For Signature Confirmation From Client</text>
           <line x1="115" y1="376" x2="570" y2="376" stroke="#00a26d" stroke-width="1.5" marker-end="url(#seq-arr2)"/>
-          <text x="342" y="371" text-anchor="middle" font-size="8" fill="#00774F" font-family="monospace">POST /approvesignature  Approval: "1" or "0"</text>
+          <text x="342" y="371" text-anchor="middle" font-size="8" fill="#00774F" font-family="monospace">POST /approvesignature  Approval: approve or reject</text>
           <line x1="570" y1="394" x2="115" y2="394" stroke="#00774F" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#seq-arr2)"/>
-          <text x="342" y="412" text-anchor="middle" font-size="8" fill="#666">Success: "1" — signature recorded</text>
+          <text x="342" y="412" text-anchor="middle" font-size="8" fill="#666">Success: true — signature recorded</text>
           <text x="340" y="440" text-anchor="middle" font-size="8" fill="#666">continue polling querytransaction...</text>
           <rect x="95" y="490" width="20" height="44" rx="3" fill="#EAF5F1" stroke="#B5D8D8" stroke-width="0.5"/>
           <line x1="115" y1="502" x2="570" y2="502" stroke="#888" stroke-width="1.2" marker-end="url(#seq-arr2)"/>
@@ -748,12 +752,11 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <div class="info-card" style="margin-top:14px;">
         <h4>Summary</h4>
         <ul>
-          <li>Only available for transaction endpoints (<code>POST /transaction</code> with <code>AsyncMode: "1"</code>).</li>
+          <li>Only available for transaction endpoints (<code>POST /transaction</code> with <code>AsyncMode</code> enabled).</li>
           <li>Initial response <code>ResponseType</code> is always <code>"querytransaction"</code>.</li>
           <li>POS must poll <code>GET /querytransaction</code> repeatedly using the same <code>sessionId</code> as the original transaction URL.</li>
           <li>When <code>Status = 11</code> (<code>WaitingForSignatureConfirmationFromClient</code>) with <code>DigitalSig</code> present, call <code>POST /approvesignature</code> (same <code>sessionId</code>) then continue polling — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</li>
           <li>When <code>Status = 1</code> (<code>TransactionCompleted</code>), the <code>Transaction</code> object contains the full result — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</li>
-          <li>Query transaction can also recover stored records after connection issues or power failure using the original <code>sessionId</code>.</li>
         </ul>
       </div>
 
@@ -769,7 +772,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           </colgroup>
           <thead><tr><th>Value of "Status" field</th><th>Value of "StatusText" field</th><th>Describe</th></tr></thead>
           <tbody>
-                        <tr><td class="field-name">None = 0</td><td></td><td>No active transaction stage.</td></tr>
+            <tr><td class="field-name">None = 0</td><td></td><td>No active transaction stage.</td></tr>
             <tr><td class="field-name">TransactionCompleted = 1</td><td>Transaction completed</td><td>The transaction has been completely processed. The <code>Transaction</code> object in the response contains the full result when status equals <code>1</code>.</td></tr>
             <tr><td class="field-name">Initialize = 2</td><td>Initializing transaction</td><td>The transaction is being initialized.</td></tr>
             <tr><td class="field-name">AwaitingUserInteraction = 3</td><td>Awaiting user interaction</td><td>Waiting for the user to complete required actions (signature, select account type ...)</td></tr>
@@ -792,7 +795,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ OVERVIEW: API REQUESTS ══ -->
+  <!--  OVERVIEW: API REQUESTS  -->
   <div class="section-container overview-section" id="overview-apirequests">
     <div class="middle-col">
       <h2 class="section-title">API Requests</h2>
@@ -829,8 +832,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
 
       <div class="table-label">Request Authorization</div>
       <div class="section-desc">
-        <p>This feature is not a default-enabled one, so resellers need to set the key from TMS to restrict clients' requests. After configuring this authorization value, clients need to add it as a header item to authorize requests (<code>X-API-KEY</code>). The Authorization Key set in TMS allows a maximum of <strong>32</strong> characters.</p>
-        <p>There is no required generation algorithm. The client may create the key in any format they choose (letters, digits, hex string, etc.), as long as the same value is configured on TMS and sent in the <code>X-API-KEY</code> request header.</p>
+        <p>This feature is not a default-enabled one, so resellers need to set <code>POSRequestAuthKey</code> in TMS (<strong>PosIntegrationSetup</strong>) to restrict clients' requests. After configuring this authorization value, clients need to add it as a header item to authorize requests (<code>X-API-KEY</code>). The key allows a maximum of <strong>32</strong> characters.</p>
+        <p>There is no required generation algorithm. The client may create the key in any format they choose (letters, digits, hex string, etc.), as long as the same value is configured on TMS (<code>POSRequestAuthKey</code>) and sent in the <code>X-API-KEY</code> request header.</p>
         <p>Sample Authorization Key used as a TMS template default:</p>
         <div class="code-block-wrap code-single" style="margin-top:8px;margin-bottom:12px;">
           <div class="code-block-label">Sample TMS Authorization Key</div>
@@ -840,9 +843,9 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       </div>
       <div class="doc-figure-wrap">
         <figure class="doc-figure">
-          <img src="pos-integration-options-authorization-key.png" alt="POS Integration Options screen showing Authorization Key field configured in TMS">
+          <img src="pos-integration-options-authorization-key.png" alt="PosIntegrationSetup config showing POSRequestAuthKey field">
         </figure>
-        <span class="doc-figure-caption"><strong>POS Integration Options</strong> — the <strong>Authorization Key</strong> is configured on the terminal via TMS (maximum <strong>32</strong> characters). Clients must send the same value in the <code>X-API-KEY</code> request header when authorization is enabled. Sample key: <code>6B9F2A81D3E47C5A0B1F9E8D7C6B5A43</code>.</span>
+        <span class="doc-figure-caption"><strong>PosIntegrationSetup</strong> — set <code>POSRequestAuthKey</code> in TMS (maximum <strong>32</strong> characters). Clients must send the same value in the <code>X-API-KEY</code> request header when authorization is enabled. Sample key: <code>6B9F2A81D3E47C5A0B1F9E8D7C6B5A43</code>.</span>
       </div>
       <div class="table-label" id="overview-request-headers">Request Headers (all endpoints)</div>
       <p class="section-desc" style="margin-top:0;margin-bottom:10px;">These headers apply to <strong>every</strong> API call in this document. They are not repeated in each endpoint example.</p>
@@ -850,7 +853,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <thead><tr><th>Header</th><th>Value</th><th>Required</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td class="field-name">Content-Type</td><td class="field-type">application/json</td><td><span class="badge badge-m">M</span></td><td>Must be set for all POST requests with a JSON body.</td></tr>
-          <tr><td class="field-name">X-API-KEY</td><td class="field-type">string(32)</td><td><span class="badge badge-o">O</span></td><td>Authorization key configured in TMS (maximum 32 characters). Any client-generated format is accepted if it matches the TMS value. Sample: <code>6B9F2A81D3E47C5A0B1F9E8D7C6B5A43</code>. Required only when TMS authorization is enabled.</td></tr>
+          <tr><td class="field-name">X-API-KEY</td><td class="field-type">string(32)</td><td><span class="badge badge-o">O</span></td><td>Value of <code>POSRequestAuthKey</code> from TMS (maximum 32 characters). Any client-generated format is accepted if it matches the TMS value. Sample: <code>6B9F2A81D3E47C5A0B1F9E8D7C6B5A43</code>. Required only when authorization is enabled.</td></tr>
         </tbody>
       </table>
 
@@ -861,6 +864,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <thead><tr><th>Function Type</th><th>HTTP Method</th><th>Transaction Type</th></tr></thead>
           <tbody>
             <tr><td>Get Merchant List</td><td>GET / POST</td><td>merchantlist</td></tr>
+            <tr><td>Get Allowed Transactions</td><td>POST</td><td>getAllowedTransactions</td></tr>
             <tr><td>Purchase</td><td>POST</td><td>transaction</td></tr>
             <tr><td>Purchase Cash</td><td>POST</td><td>transaction</td></tr>
             <tr><td>Cash Only</td><td>POST</td><td>transaction</td></tr>
@@ -873,6 +877,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
             <tr><td>Pre-auth Top Up</td><td>POST</td><td>transaction</td></tr>
             <tr><td>Pre-auth Partial</td><td>POST</td><td>transaction</td></tr>
             <tr><td>Pre-auth Delayed</td><td>POST</td><td>transaction</td></tr>
+            <tr><td>APM Transaction (Alipay / WeChat / CentraPay / DirectPay)</td><td>POST</td><td>apmtransaction</td></tr>
             <tr><td>Re-print Auth</td><td>POST</td><td>reprint</td></tr>
             <tr><td>Reprint Receipt</td><td>POST</td><td>reprint</td></tr>
             <tr><td>Card Status</td><td>POST</td><td>querycard</td></tr>
@@ -884,10 +889,12 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
             <tr><td>Search Transaction</td><td>POST</td><td>transactionsearch</td></tr>
             <tr><td>Cancel Transaction</td><td>GET / POST</td><td>canceltransaction</td></tr>
             <tr><td>Health Check</td><td>GET</td><td>healthcheck</td></tr>
-            <tr><td>Remote Key Injection</td><td>POST</td><td>remotekeyinjection</td></tr>
             <tr><td>Query Transaction</td><td>GET</td><td>querytransaction</td></tr>
             <tr><td>Bring App To Foreground</td><td>POST</td><td>bringapptoforeground</td></tr>
             <tr><td>Offline Transmission</td><td>POST</td><td>transmitofflinetrans</td></tr>
+            <tr><td>Query Store Transaction</td><td>POST</td><td>querystoredtransaction</td></tr>
+            <tr><td>Dump Logs</td><td>POST</td><td>dumplogs</td></tr>
+            <tr><td>Remote Key Injection</td><td>POST</td><td>remotekeyinjection</td></tr>
             <tr><td>Approve Signature</td><td>POST</td><td>approvesignature</td></tr>
           </tbody>
         </table>
@@ -895,7 +902,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ OVERVIEW: API RESPONSES ══ -->
+  <!--  OVERVIEW: API RESPONSES  -->
   <div class="section-container overview-section" id="overview-responses">
     <div class="middle-col">
       <h2 class="section-title">API Responses</h2>
@@ -923,7 +930,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <p>After parsing the envelope, use the fields inside <code>Response</code> to decide which path applies:</p>
         <ul>
           <li><code>Response.ErrMessage</code> is present → <strong>API error / exception</strong> (HTTP is non-2xx). Read <code>ErrMessage</code>, <code>Suggestion</code>, and <code>StatusCode</code>. There is no <code>Success</code> field on this path.</li>
-          <li><code>Response.Success</code> or <code>Response.Transaction.Success</code> is present → <strong>business outcome</strong> (HTTP is <code>200</code>). <code>"1"</code> = approved/completed, <code>"0"</code> = declined/failed; read <code>ResponseText</code> when <code>"0"</code>.</li>
+          <li><code>Response.Success</code> or <code>Response.Transaction.Success</code> is present → <strong>business outcome</strong> (HTTP is <code>200</code>). Approved/completed vs declined/failed depends on the terminal's boolean encoding (<code>"1"</code>/<code>"0"</code> or <code>true</code>/<code>false</code>); read <code>ResponseText</code> on failure/decline.</li>
           <li>Neither applies (e.g. <code>merchantlist</code>) → data payload only; HTTP <code>200</code> means the call succeeded.</li>
         </ul>
       </div>
@@ -954,7 +961,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <div class="info-card">
           <h4>Business fields (HTTP 200)</h4>
           <ul>
-            <li><code>Response.Success</code> — <code>"1"</code> or <code>"0"</code>; read <code>ResponseText</code> on <code>"0"</code>.</li>
+            <li><code>Response.Success</code> — true = success, false = failure (encoding per <a class="doc-table-ref" href="#overview-booleantype">Boolean Type</a>); read <code>ResponseText</code> on failure.</li>
             <li><code>Response.Transaction.Success</code> — same rule on transaction endpoints.</li>
             <li>Async mode — poll <code>Status</code> / <code>StatusText</code>; see <a class="doc-table-ref" href="#overview-syncasync">Sync vs Async</a>.</li>
             <li>Sync mode — the HTTP connection stays open until the terminal finishes and returns the full body.</li>
@@ -965,7 +972,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <div class="table-label" style="margin-top:20px;">Response types</div>
 
       <h3 class="subsection-title" style="margin-top:16px;font-size:14px;">1. Success (HTTP 200)</h3>
-      <p class="section-desc">The operation completed. Where <code>Success</code> is present, the value is <code>"1"</code> and result fields are populated. <code>ResponseType</code> matches the endpoint called (e.g. <code>"transaction"</code>).</p>
+      <p class="section-desc">The operation completed. Where <code>Success</code> is present and true, result fields are populated. <code>ResponseType</code> matches the endpoint called (e.g. <code>"transaction"</code>).</p>
       <div class="code-block-wrap code-single">
         <div class="code-block-label">Example — approved transaction</div>
         <pre><code class="language-json">{
@@ -984,7 +991,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       </div>
 
       <h3 class="subsection-title" style="margin-top:24px;font-size:14px;">2. Business failure (HTTP 200)</h3>
-      <p class="section-desc">The terminal processed the request but the operation did not succeed (declined card, user cancel, host decline, etc.). HTTP status is still <code>200</code> — this is not an API error. Check <code>Success: "0"</code> and read <code>ResponseText</code> (or <code>Transaction.ResponseText</code>). Do not use <code>ErrMessage</code> on this path.</p>
+      <p class="section-desc">The terminal processed the request but the operation did not succeed (declined card, user cancel, host decline, etc.). HTTP status is still <code>200</code> — this is not an API error. Check <code>Success</code> is false and read <code>ResponseText</code> (or <code>Transaction.ResponseText</code>). Do not use <code>ErrMessage</code> on this path.</p>
       <div class="code-block-wrap code-single">
         <div class="code-block-label">Example — declined transaction</div>
         <pre><code class="language-json">{
@@ -1041,10 +1048,10 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <table class="field-table" style="margin-top:8px;">
           <thead><tr><th>Case</th><th>HTTP</th><th>Check</th></tr></thead>
           <tbody>
-            <tr><td>Approved transaction</td><td>200</td><td><code>Response.Transaction.Success</code> = <code>"1"</code></td></tr>
-            <tr><td>Declined transaction</td><td>200</td><td><code>Success</code> = <code>"0"</code>; read <code>ResponseText</code></td></tr>
-            <tr><td>Operation succeeded</td><td>200</td><td><code>Response.Success</code> = <code>"1"</code></td></tr>
-            <tr><td>Operation failed</td><td>200</td><td><code>Response.Success</code> = <code>"0"</code>; read <code>ResponseText</code></td></tr>
+            <tr><td>Approved transaction</td><td>200</td><td><code>Response.Transaction.Success</code> = true</td></tr>
+            <tr><td>Declined transaction</td><td>200</td><td><code>Success</code> = false; read <code>ResponseText</code></td></tr>
+            <tr><td>Operation succeeded</td><td>200</td><td><code>Response.Success</code> = true</td></tr>
+            <tr><td>Operation failed</td><td>200</td><td><code>Response.Success</code> = false; read <code>ResponseText</code></td></tr>
             <tr><td>Logon / merchant not ready</td><td>403</td><td><code>ErrMessage</code>, <code>Suggestion</code>, <code>StatusCode: "403"</code></td></tr>
             <tr><td>Terminal busy</td><td>403</td><td><code>ErrMessage</code>, <code>StatusCode: "403"</code></td></tr>
             <tr><td>Invalid API key</td><td>401</td><td><code>ErrMessage</code>, <code>StatusCode: "401"</code></td></tr>
@@ -1056,20 +1063,28 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ OVERVIEW: BOOLEAN TYPE ══ -->
+  <!--  OVERVIEW: BOOLEAN TYPE  -->
   <div class="section-container overview-section" id="overview-booleantype">
     <div class="middle-col">
       <h2 class="section-title">Boolean Type</h2>
       <div class="section-desc">
-        <p>Boolean-like values in v1.2.27 are encoded as <strong>string</strong> characters, not JSON <code>true</code>/<code>false</code>.</p>
+        <p>Boolean-like values are controlled by TMS <code>BoolType</code> under <strong>PosIntegrationSetup</strong>.</p>
       </div>
       <div class="info-card">
+        <p>The terminal uses one of two encodings for request and response bodies:</p>
         <ul>
-          <li><code>"1"</code> — yes / enabled / approved / success</li>
-          <li><code>"0"</code> — no / disabled / declined / failure</li>
+          <li><strong>String mode</strong> (<code>BoolType</code> = <code>STRING</code>) — <code>"1"</code> / <code>"0"</code> (yes/no, enabled/disabled, approved/declined)</li>
+          <li><strong>JSON boolean mode</strong> (<code>BoolType</code> = <code>BOOLEAN</code>) — <code>true</code> / <code>false</code></li>
         </ul>
-        <p style="margin-top:8px;">Applies to <code>Success</code>, <code>AsyncMode</code>, <code>WithReceiptImageData</code>, transaction flag fields (<code>fAuthorized</code>, <code>fOffline</code>, etc.), and other single-character switches documented on each endpoint.</p>
+        <p style="margin-top:8px;">Integrators must use the encoding that matches the terminal's TMS setting. Do not mix formats in a single request. Applies to <code>Success</code>, <code>AsyncMode</code>, <code>WithReceiptImageData</code>, <code>DisablePrinting</code> (transaction, APM, reprint, card status, settlement, offline transmission), transaction flag fields (<code>fAuthorized</code>, <code>fVoided</code>, etc.), and other boolean switches documented on each endpoint.</p>
       </div>
+      <div class="doc-figure-wrap">
+        <figure class="doc-figure">
+          <img src="config_booleantype.png" alt="PosIntegrationSetup config showing BoolType set to BOOLEAN (options STRING, BOOLEAN)">
+        </figure>
+        <span class="doc-figure-caption"><strong>PosIntegrationSetup</strong> — <code>BoolType</code> selects the encoding (highlighted). Use <code>STRING</code> for <code>"1"</code>/<code>"0"</code> or <code>BOOLEAN</code> for <code>true</code>/<code>false</code> in request and response bodies.</span>
+      </div>
+      <p class="section-desc" style="margin-top:10px;margin-bottom:0;">JSON examples in this document may show one encoding (string or boolean) for illustration; always match the terminal TMS setting in live integrations.</p>
     </div>
   </div>
 
@@ -1078,14 +1093,14 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     <div class="middle-col">
       <h2 class="section-title">Build a Server Validation Handler</h2>
       <div class="section-desc">
-        <p>When the terminal's HTTP server uses TLS, the POS client connects over <code>https://</code> instead of <code>http://</code>. A custom server validation handler and <code>ca.pem</code> CA certificate are required <strong>only when</strong> <strong>HTTP Server SSL Enabled</strong> is set to <strong>Yes</strong> in TMS (POS Integration Options). If SSL is disabled (<code>No</code>), use plain HTTP to the configured port — no CA file or TLS handler is needed.</p>
+        <p>When the terminal's HTTP server uses TLS, the POS client connects over <code>https://</code> instead of <code>http://</code>. A custom server validation handler and <code>ca.pem</code> CA certificate are required <strong>only when</strong> <code>EnableHTTPServerSSL</code> is <code>true</code> in TMS (<strong>PosIntegrationSetup</strong>). If SSL is disabled (<code>false</code>), use plain HTTP to the configured port (e.g. <code>PosHttpServerPort</code>) — no CA file or TLS handler is needed.</p>
       </div>
       <div class="table-label">HTTP Server SSL (TMS)</div>
       <div class="doc-figure-wrap">
         <figure class="doc-figure">
-          <img src="enabled_SSL.png" alt="POS Integration Options screen showing HTTP Server SSL Enabled set to Yes in TMS">
+          <img src="enabled_SSL.png" alt="PosIntegrationSetup config showing EnableHTTPServerSSL set to true">
         </figure>
-        <span class="doc-figure-caption"><strong>POS Integration Options</strong> — <strong>HTTP Server SSL Enabled</strong> is configured on the terminal via TMS. When set to <strong>Yes</strong>, the payment app serves the POS Integration API over HTTPS and the client must validate the server certificate (see below). When <strong>No</strong>, connections use HTTP only.</span>
+        <span class="doc-figure-caption"><strong>PosIntegrationSetup</strong> — <code>EnableHTTPServerSSL</code> (highlighted) enables HTTPS for the POS Integration API. When <code>true</code>, the client must validate the server certificate (see below). When <code>false</code>, connections use HTTP only. Nearby settings include <code>PosHttpServerPort</code> and <code>IsSslCertVerificationEnabled</code>.</span>
       </div>
       <div class="section-desc" style="margin-top:16px;">
         <p>When SSL is enabled, building a server validation handler ensures the client trusts the payment terminal by validating its certificate against a specific CA (Certificate Authority). This is typically required when:</p>
@@ -1097,7 +1112,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       </div>
       <div class="table-label">Prerequisites</div>
       <div class="info-card">
-        <p style="margin-bottom:8px;">Apply the following <strong>only when HTTP Server SSL Enabled = Yes</strong>:</p>
+        <p style="margin-bottom:8px;">Apply the following <strong>only when <code>EnableHTTPServerSSL</code> = <code>true</code></strong>:</p>
         <ul>
           <li>Store the provided <code>ca.pem</code> file in a secure and accessible location for the client.</li>
           <li>Confirm the client can read and use the <code>ca.pem</code> file for validation.</li>
@@ -1114,12 +1129,12 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <li>Validates the server certificate against the loaded CA (ensure <code>ca.pem</code> matches the CA used to sign the server certificate).</li>
           <li>Returns an object or structure for secure connections (e.g. HTTP clients).</li>
         </ul>
-        <p style="margin-top:12px;"><strong>Step 3 — Use the handler in connections</strong><br>Use the custom handler when establishing HTTPS connections to the terminal so the server certificate is validated against your CA.</p>
+        <p style="margin-top:12px;"><strong>Step 3 — Use the handler in connections</strong><br>Use the custom handler when establishing HTTPS connections to the terminal so the server certificate is validated against your CA. Use <code>PosHttpServerPort</code> from TMS (e.g. <code>5643</code>) with the <code>https://</code> scheme.</p>
       </div>
     </div>
   </div>
 
-  <!-- ══════════════════ GET MERCHANT LIST ══════════════════ -->
+  <!--  GET MERCHANT LIST  -->
   <div class="section-container" id="merchantlist">
     <div class="middle-col">
       <h2 class="section-title">Get Merchant List</h2>
@@ -1140,7 +1155,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <div class="table-label">Table ENUM-10 — Mode field values</div>
         <p class="ref-table-caption">Enum table — colocated with <a class="doc-table-ref" href="#merchantlist">Get Merchant List</a>. Also in <a class="doc-table-ref" href="#ref-tables-index">Table Index</a>.</p>
         <p class="ref-table-caption">Here are some values for the <code>Mode</code> field.</p>
-                <table class="field-table">
+        <table class="field-table">
           <thead><tr><th>Value of "Mode" field</th></tr></thead>
           <tbody>
             <tr><td class="field-name">None</td></tr>
@@ -1184,7 +1199,55 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ HEALTH CHECK ══════════════════ -->
+  <!--  GET ALLOWED TRANSACTIONS  -->
+  <div class="section-container" id="getallowedtransactions">
+    <div class="middle-col">
+      <h2 class="section-title">Get Allowed Transactions</h2>
+      <div class="section-desc">
+        <p>Returns the transaction types enabled for a merchant on this terminal (purchase, refund, pre-auth, APM wallets, etc.). Use this to build dynamic menus or validate <code>TxnType</code> before calling <code>transaction</code> or <code>apmtransaction</code>.</p>
+      </div>
+      <div class="table-label">Request Body Fields</div>
+      <table class="field-table">
+        <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>M/O</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-m">M</span></td><td>Merchant to query. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
+        </tbody>
+      </table>
+      <div class="table-label" style="margin-top:20px;">Response Fields</div>
+      <table class="field-table">
+        <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>M/O</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request.</td></tr>
+          <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"getAllowedTransactions"</code>.</td></tr>
+          <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-m">M</span></td><td>Echo of the requested merchant.</td></tr>
+          <tr><td class="field-name">FunctionItems</td><td class="field-type">array</td><td><span class="badge badge-m">M</span></td><td>List of allowed function entries for this merchant.</td></tr>
+          <tr><td class="field-name">Id</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Function identifier (on each <code>FunctionItems</code> element).</td></tr>
+          <tr><td class="field-name">ParentId</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Parent function identifier (on each <code>FunctionItems</code> element).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="right-col">
+      <div class="url-block"><div class="url-block-label">Endpoint</div><div class="endpoint-url"><span class="http-method">POST</span> https://<span class="url-var">{{pos-server}}</span>:<span class="url-var">{{pos-port}}</span>/v1/sessions/<span class="url-var">{{sessionId}}</span>/getAllowedTransactions</div></div>
+      <div class="code-block-wrap"><div class="code-block-label">Request Example</div>
+        <pre><code class="language-json">{
+  "Merchant": "01"
+}</code></pre></div>
+      <div class="code-block-wrap code-single"><div class="code-block-label">Response Example</div>
+        <pre><code class="language-json">{
+  "SessionId": "{{sessionId}}",
+  "ResponseType": "getAllowedTransactions",
+  "Response": {
+    "Merchant": "01",
+    "FunctionItems": [
+      { "Id": 1, "ParentId": 0 },
+      { "Id": 42, "ParentId": 1 }
+    ]
+  }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <!--  HEALTH CHECK  -->
   <div class="section-container" id="healthcheck">
     <div class="middle-col">
       <h2 class="section-title">Health Check</h2>
@@ -1205,7 +1268,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ BRING APP TO FOREGROUND ══════════════════ -->
+  <!--  BRING APP TO FOREGROUND  -->
   <div class="section-container" id="bringapptoforeground">
     <div class="middle-col">
       <h2 class="section-title">Bring App To Foreground</h2>
@@ -1218,7 +1281,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request transaction.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string(23)</td><td><span class="badge badge-m">M</span></td><td>ResponseType is the TransactionType of the requested transaction (<code>"bringapptoforeground"</code>).</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>The 'success' variable for this transaction indicates whether it is approved or declined (<code>1</code> for approved, <code>0</code> for declined).</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the operation succeeded (true) or failed (false).</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Text of Response. Commonly occurs when a transaction is declined.</td></tr>
         </tbody>
       </table>
@@ -1251,7 +1314,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ TRANSACTION (SHARED FORMAT) ══════════════════ -->
+  <!--  TRANSACTION (SHARED FORMAT)  -->
   <div class="section-container txn-master" id="transaction">
     <div class="txn-intro-wrap">
       <h2 class="section-title">Transaction</h2>
@@ -1270,14 +1333,14 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">TxnType</td><td class="field-type">string(3)</td><td><span class="badge badge-m">M</span></td><td>Type of transaction — value depends on operation (see subsections).</td></tr>
           <tr><td class="field-name">Amount</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Transaction amount in cents. Must be greater than 0 (where applicable).</td></tr>
           <tr><td class="field-name">TxnRef</td><td class="field-type">string(16)</td><td><span class="badge badge-o">O</span></td><td>Reference number attached to the transaction. Appears on the receipt.</td></tr>
-          <tr><td class="field-name">EnableTip</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>Indicates could Tip or not. Default <code>'0'</code> (Disabled Tip).</td></tr>
+          <tr><td class="field-name">OrderID</td><td class="field-type">string(52)</td><td><span class="badge badge-o">O</span></td><td>Order identifier for later lookup via <a class="doc-table-ref" href="#querystoredtransaction">Query Store Transaction</a>. Send on the original request if you may need to recover the result by order.</td></tr>
+          <tr><td class="field-name">EnableTip</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Whether tip entry is offered. Default disabled.</td></tr>
           <tr><td class="field-name">AmtTip</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>AmtTip of the sale in cents.</td></tr>
-          <tr><td class="field-name">AsyncMode</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>Default <code>'0'</code>. Value <code>'1'</code> enables async mode. See <a class="doc-table-ref" href="#overview-syncasync">Sync vs Async</a>.</td></tr>
-          <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>If <code>'1'</code>, response includes <code>ReceiptData</code> and <code>DigitalSig</code> in base64 format.</td></tr>
-          <tr><td class="field-name">WithReceiptModel</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>If <code>'1'</code>, response includes a structured <code>ReceiptModel</code> object. See <a class="doc-table-ref" href="#receipt-model">ReceiptModel</a>.</td></tr>
+          <tr><td class="field-name">AsyncMode</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Default disabled. Set enabled for async mode — see <a class="doc-table-ref" href="#overview-syncasync">Sync vs Async</a>.</td></tr>
+          <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, response includes <code>ReceiptData</code> and <code>DigitalSig</code> in base64 format.</td></tr>
+          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing for this transaction.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Defines the receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
-          <tr><td class="field-name">CustomerReceiptPrintOption</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Defines the customer receipt printing option. See <a class="doc-table-ref" href="#ref-req-03">Table REQ-03</a>.</td></tr>
-          <tr><td class="field-name">MerchantReceiptPrintOption</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Defines the merchant receipt printing option. See <a class="doc-table-ref" href="#ref-req-03">Table REQ-03</a>.</td></tr>
+          <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
         </tbody>
       </table>
       <div class="info-card" style="margin-top:16px;" id="enabletip-notes">
@@ -1313,18 +1376,6 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           </tbody>
         </table>
       </div>
-      <div id="ref-req-03" class="ref-table-anchor" style="margin-top:20px;">
-        <div class="table-label">Table REQ-03 — Print Option (<code>CustomerReceiptPrintOption</code> / <code>MerchantReceiptPrintOption</code>)</div>
-        <p class="ref-table-caption">Defines the receipt printing behaviour for customer and merchant during a transaction.</p>
-        <table class="field-table">
-          <thead><tr><th>Print Option</th><th>Description</th></tr></thead>
-          <tbody>
-            <tr><td class="field-name">0</td><td>No Printing</td></tr>
-            <tr><td class="field-name">1</td><td>AutoPrinting</td></tr>
-            <tr><td class="field-name">2</td><td>Prompt Printing</td></tr>
-          </tbody>
-        </table>
-      </div>
       <h3 class="subsection-title" id="transaction-response" style="margin-top:28px;">Transaction Response</h3>
       <p class="section-desc">Below is a list of fields in the transaction response. Single-transaction responses use <code>Response.Transaction</code>; list responses (e.g. Search Transaction) use <code>Response.Transactions</code> array. Fields labeled <code>M</code> appear whether the transaction is approved or declined. <strong>The response structure is identical for all transaction types.</strong></p>
       <table class="field-table">
@@ -1332,8 +1383,10 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request transaction.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string(23)</td><td><span class="badge badge-m">M</span></td><td>ResponseType is the TransactionType of the requested transaction (<code>"transaction"</code>).</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>The 'success' variable indicates whether it is approved or declined (<code>1</code> for approved, <code>0</code> for declined).</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the transaction is approved (true) or declined (false).</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Text of Response. Commonly occurs when a transaction is declined.</td></tr>
+          <tr><td class="field-name">PrinterStatus</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Printer state text returned by the terminal when available.</td></tr>
+          <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Indicates the receipt format returned. See <a class="doc-table-ref" href="#ref-res-01">Table RES-01</a>.</td></tr>
           <tr><td class="field-name">Transactions</td><td class="field-type">array</td><td><span class="badge badge-m">M</span></td><td>Includes a list of approved transactions corresponding to the <code>FuncType</code> on the terminal. Used in list responses; single transaction responses use <code>Transaction</code> object instead.</td></tr>
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Merchant that executed the transaction.</td></tr>
           <tr><td class="field-name">TxnType</td><td class="field-type">string(9)</td><td><span class="badge badge-m">M</span></td><td>Type of transaction (matches request <code>TxnType</code>).</td></tr>
@@ -1355,22 +1408,21 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">fsModify</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The current status of the payment record. See <a class="doc-table-ref" href="#ref-enum-01">Table ENUM-01</a>.</td></tr>
           <tr><td class="field-name">iPaymentType</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The Payment Type. See <a class="doc-table-ref" href="#ref-enum-05">Table ENUM-05</a>.</td></tr>
           <tr><td class="field-name">iCustomerLanguage</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The Customer Language. See <a class="doc-table-ref" href="#ref-enum-06">Table ENUM-06</a>.</td></tr>
-          <tr><td class="field-name">fClosed</td><td class="field-type">short</td><td><span class="badge badge-m">M</span></td><td>If the transaction has been completed, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fBatchError</td><td class="field-type">short</td><td><span class="badge badge-m">M</span></td><td>If the batch is error, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fVoided</td><td class="field-type">short</td><td><span class="badge badge-m">M</span></td><td>If the transaction has been voided, the value is <code>'1'</code> (Voided).</td></tr>
-          <tr><td class="field-name">fRefunded</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction has been refunded, the value is <code>'1'</code> (Refunded).</td></tr>
-          <tr><td class="field-name">fAuthorized</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If payment record was processed to host.</td></tr>
-          <tr><td class="field-name">fSignature</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If it is a signature transaction, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCardHolderStatesCVVnotOnCard</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>No CVV due to "No CVV On Card" — value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCardNotPresent</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>No CVV due to "CVV Not Present" — value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCardNotPresentMail</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction can not present mail, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCardNotPresentPhone</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction can not present phone, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCanAdjust</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction can adjust, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCanVoid</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction can be voided, the value is <code>'1'</code> (Can be voided).</td></tr>
-          <tr><td class="field-name">fCanPreAuthComplete</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction can preauth complete, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCanVoidPreAuthComplete</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction can void preauth complete, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fCanGoOffline</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>If the transaction allows for offline stored and forward, the value is <code>'1'</code>.</td></tr>
-          <tr><td class="field-name">fOffline</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td>Indicates whether the transaction is from an EOV (or OFFLINE) case or an ONLINE case. If <code>fOffline</code> is <code>"1"</code>, the transaction is from an EOV (or OFFLINE) case; otherwise, the transaction is ONLINE.</td></tr>
+          <tr><td class="field-name">fClosed</td><td class="field-type">short</td><td><span class="badge badge-m">M</span></td><td>If the transaction has been completed.</td></tr>
+          <tr><td class="field-name">fBatchError</td><td class="field-type">short</td><td><span class="badge badge-m">M</span></td><td>If the batch is error.</td></tr>
+          <tr><td class="field-name">fVoided</td><td class="field-type">short</td><td><span class="badge badge-m">M</span></td><td>If the transaction has been voided (Voided).</td></tr>
+          <tr><td class="field-name">fRefunded</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction has been refunded (Refunded).</td></tr>
+          <tr><td class="field-name">fAuthorized</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If payment record was processed to host.</td></tr>
+          <tr><td class="field-name">fSignature</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If it is a signature transaction.</td></tr>
+          <tr><td class="field-name">fCardHolderStatesCVVnotOnCard</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>No CVV due to "No CVV On Card".</td></tr>
+          <tr><td class="field-name">fCardNotPresent</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>No CVV due to "CVV Not Present".</td></tr>
+          <tr><td class="field-name">fCardNotPresentMail</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can not present mail.</td></tr>
+          <tr><td class="field-name">fCardNotPresentPhone</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can not present phone.</td></tr>
+          <tr><td class="field-name">fCanAdjust</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can adjust.</td></tr>
+          <tr><td class="field-name">fCanVoid</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can be voided (Can be voided).</td></tr>
+          <tr><td class="field-name">fCanPreAuthComplete</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can preauth complete.</td></tr>
+          <tr><td class="field-name">fCanVoidPreAuthComplete</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can void preauth complete.</td></tr>
+          <tr><td class="field-name">fCanGoOffline</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction allows for offline stored and forward.</td></tr>
           <tr><td class="field-name">lszCustomerReference</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Customer reference number from the payment record.</td></tr>
           <tr><td class="field-name">lszReferenceNumberKey</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Reference number search key.</td></tr>
           <tr><td class="field-name">lszApprovalCodeKey</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Approval code search key.</td></tr>
@@ -1380,8 +1432,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">AuthorizationExpiryDate</td><td class="field-type">string(8)</td><td><span class="badge badge-o">O</span></td><td>Authorization expiry date. Formatted as <code>YYYYMMDD</code>.</td></tr>
           <tr><td class="field-name">szAuthorizationResponseCode</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>The approval response code of the transaction.</td></tr>
           <tr><td class="field-name">lszApprovalCode</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>The approval code of the transaction.</td></tr>
-          <tr><td class="field-name">szReferenceNumber</td><td class="field-type">string(50)</td><td><span class="badge badge-o">O</span></td><td>Retrieval Reference Number (ISO 8583 DE37 / WTS-230 Field 37). Returned when the host supplies a reference number.</td></tr>
-          <tr><td class="field-name">szCardHolderName</td><td class="field-type">string(28)</td><td><span class="badge badge-o">O</span></td><td>Cardholder name from track 1 or EMV Tag 5F20. Returned when available on the payment record.</td></tr>
+          <tr><td class="field-name">szReferenceNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Reference number (RRN) from the host.</td></tr>
+          <tr><td class="field-name">szTransactionId</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Transaction identifier from the host.</td></tr>
           <tr><td class="field-name">lszSTAN</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>The Systems Trace Audit Number of the transaction.</td></tr>
           <tr><td class="field-name">szIssuerId</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Issuer identifier.</td></tr>
           <tr><td class="field-name">szCardHolderName</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Cardholder name.</td></tr>
@@ -1399,88 +1451,13 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">iAccountType</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The account type of transaction. See <a class="doc-table-ref" href="#ref-enum-02">Table ENUM-02</a>.</td></tr>
           <tr><td class="field-name">lszEndCardNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>The last four digits of the card number used to perform this transaction.</td></tr>
           <tr><td class="field-name">szMaskedCardNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>The card number has been masked.</td></tr>
-          <tr><td class="field-name">wszMerchantIDNumber</td><td class="field-type">string(16)</td><td><span class="badge badge-o">O</span></td><td>Merchant ID number from the presented card transaction.</td></tr>
-          <tr><td class="field-name">wszTerminalIDNumber</td><td class="field-type">string(10)</td><td><span class="badge badge-o">O</span></td><td>Terminal ID number.</td></tr>
-          <tr><td class="field-name">szRID</td><td class="field-type">string(11)</td><td><span class="badge badge-o">O</span></td><td>Registered Application Provider Identifier (RID) from the presented card.</td></tr>
-          <tr><td class="field-name">szPIX</td><td class="field-type">string(8)</td><td><span class="badge badge-o">O</span></td><td>Proprietary Application Identifier Extension (PIX) from the presented card.</td></tr>
-          <tr><td class="field-name">szAID</td><td class="field-type">string(32)</td><td><span class="badge badge-o">O</span></td><td>Application Identifier (AID) from the presented card.</td></tr>
-          <tr><td class="field-name">szTVR</td><td class="field-type">string(10)</td><td><span class="badge badge-o">O</span></td><td>Terminal Verification Results (TVR) from the presented card.</td></tr>
-          <tr><td class="field-name">szTSI</td><td class="field-type">string(6)</td><td><span class="badge badge-o">O</span></td><td>Transaction Status Information (TSI) from the presented card.</td></tr>
-          <tr><td class="field-name">szARQC</td><td class="field-type">string(30)</td><td><span class="badge badge-o">O</span></td><td>Application Request Cryptogram (ARQC) from the presented card.</td></tr>
-          <tr><td class="field-name">szATC</td><td class="field-type">string(30)</td><td><span class="badge badge-o">O</span></td><td>Application Transaction Counter (ATC) from the presented card.</td></tr>
-          <tr><td class="field-name">szCardType</td><td class="field-type">string(34)</td><td><span class="badge badge-o">O</span></td><td>Card type description string from the presented card (e.g. <code>"Mastercard"</code>).</td></tr>
           <tr><td class="field-name">lServiceFees</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>The surcharge fee for the transaction. Only shown when it has a value.</td></tr>
           <tr><td class="field-name">lFee</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>The fee for the transaction. Only shown when it has a value.</td></tr>
           <tr><td class="field-name">PID</td><td class="field-type">uint</td><td><span class="badge badge-o">O</span></td><td>ID of payment.</td></tr>
+          <tr><td class="field-name">OrderID</td><td class="field-type">string(52)</td><td><span class="badge badge-o">O</span></td><td>Order identifier echoed from the request when supplied. Used for <a class="doc-table-ref" href="#querystoredtransaction">Query Store Transaction</a> lookup.</td></tr>
           <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the receipt data of the transaction.</td></tr>
           <tr><td class="field-name">ReceiptLogo</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the logo to be printed on the receipt.</td></tr>
           <tr><td class="field-name">DigitalSig</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the digital signature data to be printed on the receipt.</td></tr>
-          <tr><td class="field-name">PrinterStatus</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Printer state text returned by the terminal when available.</td></tr>
-          <tr><td class="field-name">ReceiptModel</td><td class="field-type">object</td><td><span class="badge badge-o">O</span></td><td>Structured receipt data for custom receipt rendering. Returned when <code>WithReceiptModel</code> is <code>'1'</code> in the request. See <a class="doc-table-ref" href="#receipt-model">ReceiptModel</a>.</td></tr>
-          <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Indicates the receipt format returned. See <a class="doc-table-ref" href="#ref-res-01">Table RES-01</a>.</td></tr>
-        </tbody>
-      </table>
-
-      <h3 class="subsection-title" id="receipt-model" style="margin-top:28px;">ReceiptModel object</h3>
-      <p class="section-desc">Returned when the request sets <code>WithReceiptModel</code> to <code>'1'</code>. On transaction and search responses it appears as <code>Response.Transaction.ReceiptModel</code> or on each item in <code>Response.Transactions[]</code>. On Reprint and Card Status Check it appears as <code>Response.ReceiptModel</code>. Fields are omitted from the JSON when empty. Amount fields are in <strong>cents</strong>.</p>
-      <table class="field-table">
-        <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td class="field-name">HeaderLine1</td><td class="field-type">string(64)</td><td>Merchant header line 1.</td></tr>
-          <tr><td class="field-name">HeaderLine2</td><td class="field-type">string(64)</td><td>Merchant header line 2.</td></tr>
-          <tr><td class="field-name">HeaderLine3</td><td class="field-type">string(64)</td><td>Merchant header line 3.</td></tr>
-          <tr><td class="field-name">HeaderLine4</td><td class="field-type">string(64)</td><td>Merchant header line 4.</td></tr>
-          <tr><td class="field-name">HeaderLine5</td><td class="field-type">string(64)</td><td>Merchant header line 5.</td></tr>
-          <tr><td class="field-name">HeaderLine6</td><td class="field-type">string(64)</td><td>Merchant header line 6.</td></tr>
-          <tr><td class="field-name">TerminalId</td><td class="field-type">string(16)</td><td>Terminal identifier.</td></tr>
-          <tr><td class="field-name">MerchantId</td><td class="field-type">string(24)</td><td>Merchant identifier.</td></tr>
-          <tr><td class="field-name">DateTime</td><td class="field-type">string(24)</td><td>Transaction date and time as printed on the receipt.</td></tr>
-          <tr><td class="field-name">STANNumber</td><td class="field-type">string(16)</td><td>Systems Trace Audit Number.</td></tr>
-          <tr><td class="field-name">AccountType</td><td class="field-type">string(24)</td><td>Account type label (for example <code>CREDIT</code>, <code>SAVINGS</code>).</td></tr>
-          <tr><td class="field-name">CardType</td><td class="field-type">string(24)</td><td>Card scheme / logo text.</td></tr>
-          <tr><td class="field-name">MaskedPan</td><td class="field-type">string(24)</td><td>Masked card number.</td></tr>
-          <tr><td class="field-name">ApplicationName</td><td class="field-type">string(64)</td><td>EMV application label.</td></tr>
-          <tr><td class="field-name">EntryMode</td><td class="field-type">string(24)</td><td>Entry mode display text (for example <code>TAP</code>, <code>INSERT</code>, <code>SWIPE</code>). See <a class="doc-table-ref" href="#ref-enum-04">ENUM-04</a>.</td></tr>
-          <tr><td class="field-name">ReferenceType</td><td class="field-type">string(24)</td><td>Reference type label when applicable.</td></tr>
-          <tr><td class="field-name">Expiry</td><td class="field-type">string(8)</td><td>Card expiry date when returned by the host.</td></tr>
-          <tr><td class="field-name">AuthCode</td><td class="field-type">string(16)</td><td>Authorisation approval code.</td></tr>
-          <tr><td class="field-name">ReferenceNumber</td><td class="field-type">string(32)</td><td>Retrieval reference number.</td></tr>
-          <tr><td class="field-name">Rid</td><td class="field-type">string(16)</td><td>EMV Registered Application Provider Identifier.</td></tr>
-          <tr><td class="field-name">Pix</td><td class="field-type">string(24)</td><td>EMV Proprietary Application Identifier Extension.</td></tr>
-          <tr><td class="field-name">CryptogramType</td><td class="field-type">string(8)</td><td>EMV cryptogram label (for example <code>TC</code>, <code>AAC</code>, <code>ARQC</code>).</td></tr>
-          <tr><td class="field-name">Cryptogram</td><td class="field-type">string(24)</td><td>EMV application cryptogram value.</td></tr>
-          <tr><td class="field-name">Tvr</td><td class="field-type">string(20)</td><td>Terminal Verification Results.</td></tr>
-          <tr><td class="field-name">Atc</td><td class="field-type">string(12)</td><td>Application Transaction Counter.</td></tr>
-          <tr><td class="field-name">Tsi</td><td class="field-type">string(12)</td><td>Transaction Status Information.</td></tr>
-          <tr><td class="field-name">Amount</td><td class="field-type">long</td><td>Purchase or refund amount in cents.</td></tr>
-          <tr><td class="field-name">CashOut</td><td class="field-type">long</td><td>Cash-out amount in cents.</td></tr>
-          <tr><td class="field-name">CashOutFee</td><td class="field-type">long</td><td>Cash-out fee in cents.</td></tr>
-          <tr><td class="field-name">ServiceFee</td><td class="field-type">long</td><td>Service fee in cents.</td></tr>
-          <tr><td class="field-name">Surcharge</td><td class="field-type">long</td><td>Surcharge amount in cents.</td></tr>
-          <tr><td class="field-name">Tip</td><td class="field-type">long</td><td>Tip amount in cents.</td></tr>
-          <tr><td class="field-name">Donation</td><td class="field-type">long</td><td>Donation amount in cents.</td></tr>
-          <tr><td class="field-name">Subtotal</td><td class="field-type">long</td><td>Subtotal amount in cents.</td></tr>
-          <tr><td class="field-name">Total</td><td class="field-type">long</td><td>Total authorised amount in cents.</td></tr>
-          <tr><td class="field-name">CurrencyCode</td><td class="field-type">long</td><td>ISO 4217 numeric currency code.</td></tr>
-          <tr><td class="field-name">DccExchangeRate</td><td class="field-type">string(64)</td><td>DCC exchange rate when DCC applies.</td></tr>
-          <tr><td class="field-name">DccConversionFee</td><td class="field-type">string(16)</td><td>DCC conversion fee percentage or text.</td></tr>
-          <tr><td class="field-name">DccCardCurrencyTotal</td><td class="field-type">long</td><td>DCC amount in card currency (minor units).</td></tr>
-          <tr><td class="field-name">DccCardCurrencyCode</td><td class="field-type">long</td><td>ISO 4217 numeric code for the card currency.</td></tr>
-          <tr><td class="field-name">GiftCardBrand</td><td class="field-type">string(24)</td><td>Gift card brand when applicable.</td></tr>
-          <tr><td class="field-name">GiftCardNumber</td><td class="field-type">string(24)</td><td>Gift card number when applicable.</td></tr>
-          <tr><td class="field-name">ResultLine1</td><td class="field-type">string(48)</td><td>Primary result line as printed on the receipt.</td></tr>
-          <tr><td class="field-name">ResultLine2</td><td class="field-type">string(48)</td><td>Secondary result line when printed.</td></tr>
-          <tr><td class="field-name">ResponseCode</td><td class="field-type">string(8)</td><td>Host authorisation response code.</td></tr>
-          <tr><td class="field-name">CardHolderName</td><td class="field-type">string(64)</td><td>Cardholder name.</td></tr>
-          <tr><td class="field-name">DccMessage</td><td class="field-type">string(256)</td><td>DCC disclosure message when DCC applies.</td></tr>
-          <tr><td class="field-name">CopyType</td><td class="field-type">string(32)</td><td>Receipt copy indicator (for example <code>CUSTOMER COPY</code>, <code>MERCHANT COPY</code>, <code>DUPLICATE RECEIPT</code>).</td></tr>
-          <tr><td class="field-name">FooterLine1</td><td class="field-type">string(64)</td><td>Footer line 1.</td></tr>
-          <tr><td class="field-name">FooterLine2</td><td class="field-type">string(64)</td><td>Footer line 2.</td></tr>
-          <tr><td class="field-name">FooterLine3</td><td class="field-type">string(64)</td><td>Footer line 3.</td></tr>
-          <tr><td class="field-name">FooterLine4</td><td class="field-type">string(64)</td><td>Footer line 4.</td></tr>
-          <tr><td class="field-name">FooterLine5</td><td class="field-type">string(64)</td><td>Footer line 5.</td></tr>
-          <tr><td class="field-name">FooterLine6</td><td class="field-type">string(64)</td><td>Footer line 6.</td></tr>
-          <tr><td class="field-name">Approved</td><td class="field-type">boolean</td><td><code>true</code> when the transaction was approved.</td></tr>
         </tbody>
       </table>
 
@@ -1513,16 +1490,15 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
             <tr><td class="field-name">PAYMENT_MODIFY_PREAUTHCOMPLETE = 0x00000400</td></tr>
             <tr><td class="field-name">PAYMENT_MODIFY_DELAYEDPREAUTHCOMPLETE = 0x00000800</td></tr>
             <tr><td class="field-name">PAYMENT_MODIFY_EOV = 0x00001000</td></tr>
-            <tr><td class="field-name">PAYMENT_MODIFY_PENDING_CANCELFAIL = 0x00002000</td></tr>
             <tr><td class="field-name">PAYMENT_MODIFY_EMV_ERROR = 0x40000000</td></tr>
             <tr><td class="field-name">PAYMENT_MODIFY_CANCELLED = 0x80000000</td></tr>
         </tbody></table></div>
       <div id="ref-enum-02" class="ref-table-anchor" style="margin-top:20px;">
         <div class="table-label">Table ENUM-02 — <code>iAccountType</code> field values</div>
         <table class="field-table"><thead><tr><th>Value of "AccountType" field</th></tr></thead><tbody>
-            <tr><td class="field-name">ACCOUNT_TYPE_SAVINGS = "0"</td></tr>
-            <tr><td class="field-name">ACCOUNT_TYPE_CHEQUE = "1"</td></tr>
-            <tr><td class="field-name">ACCOUNT_TYPE_CREDIT = "2"</td></tr>
+            <tr><td class="field-name">ACCOUNT_TYPE_SAVINGS = 0</td></tr>
+            <tr><td class="field-name">ACCOUNT_TYPE_CHEQUE = 1</td></tr>
+            <tr><td class="field-name">ACCOUNT_TYPE_CREDIT = 2</td></tr>
         </tbody></table></div>
       <div id="ref-enum-03" class="ref-table-anchor" style="margin-top:20px;">
         <div class="table-label">Table ENUM-03 — <code>iCardType</code> field values</div>
@@ -1536,8 +1512,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
             <tr><td class="field-name">CARD_JCBDEBIT = 5</td><td class="field-name">CARD_SPARE4 = 80</td></tr>
             <tr><td class="field-name">CARD_DISCOVERDEBIT = 6</td><td class="field-name">CARD_SPARE5 = 81</td></tr>
             <tr><td class="field-name">CARD_UNIONPAYDEBIT = 7</td><td class="field-name">CARD_SPARE6 = 82</td></tr>
-            <tr><td class="field-name">CARD_INTERACTDEBIT = 8</td><td class="field-name">CARD_SPARE7 = 83</td></tr>
-            <tr><td class="field-name">CARD_MAESTRODEBIT = 9</td><td class="field-name">CARD_SPARE8 = 84</td></tr>
+            <tr><td class="field-name">CARD_INTERACT = 8</td><td class="field-name">CARD_SPARE7 = 83</td></tr>
+            <tr><td class="field-name">CARD_MAESTRO = 9</td><td class="field-name">CARD_SPARE8 = 84</td></tr>
             <tr><td class="field-name">CARD_TROYDEBIT = 10</td><td class="field-name">CARD_SPARE9 = 85</td></tr>
             <tr><td class="field-name">CARD_SPAREDEBIT1 = 11</td><td class="field-name">CARD_SPARE10 = 86</td></tr>
             <tr><td class="field-name">CARD_SPAREDEBIT2 = 12</td><td class="field-name">CARD_SPARE11 = 87</td></tr>
@@ -1602,34 +1578,32 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
             <tr><td class="field-name">CARD_AMEX = 71</td><td class="field-name">CARD_CHEQUE = 146</td></tr>
             <tr><td class="field-name">CARD_JCB = 72</td><td class="field-name">CARD_EBTASSIST = 147</td></tr>
             <tr><td class="field-name">CARD_DINERS = 73</td><td class="field-name">CARD_EBTSNAP = 148</td></tr>
-            <tr><td class="field-name">CARD_DISCOVER = 74</td><td class="field-name">AllCards = 149</td></tr>
-            <tr><td class="field-name">CARD_UNKNOWN = 150</td><td class="field-name">CARD_ZBIZTESTDEBIT = 151</td></tr>
-            <tr><td colspan="2" class="field-name">CARD_ZBIZTEST = 152</td></tr>
+            <tr><td class="field-name">CARD_DISCOVER = 74</td><td class="field-name"></td></tr>
         </tbody></table></div>
       <div id="ref-enum-04" class="ref-table-anchor" style="margin-top:20px;">
         <div class="table-label">Table ENUM-04 — <code>EntryMode</code> / <code>iEntryMode</code> field values</div>
-        <p class="ref-table-caption">Used in Transaction Response (<code>iEntryMode</code>) and Card Status Check response (<code>EntryMode</code>). The <strong>Receipt text</strong> column is the value printed on the receipt's <code>ENTRY MODE</code> line for that entry mode; a dash means no entry-mode line is printed. Contactless values (6–11) also print the <code>CONTACTLESS</code> banner.</p>
-                <table class="field-table"><thead><tr><th>Value</th><th>Name</th><th>Receipt text (<code>ENTRY MODE</code>)</th></tr></thead><tbody>
-          <tr><td class="field-name">0</td><td class="field-name">EM_NONE</td><td>—</td></tr>
-          <tr><td class="field-name">1</td><td class="field-name">EM_POS</td><td>—</td></tr>
-          <tr><td class="field-name">2</td><td class="field-name">EM_IMPRINT</td><td>—</td></tr>
-          <tr><td class="field-name">3</td><td class="field-name">EM_MOTO</td><td><code>MOTO</code></td></tr>
-          <tr><td class="field-name">4</td><td class="field-name">EM_SWIPED</td><td><code>SWIPE</code></td></tr>
-          <tr><td class="field-name">5</td><td class="field-name">EM_MANUAL</td><td><code>MANUAL</code></td></tr>
-          <tr><td class="field-name">6</td><td class="field-name">EM_RFID</td><td><code>TAP</code></td></tr>
-          <tr><td class="field-name">7</td><td class="field-name">EM_CONTACTLESS_ISO</td><td><code>TAP</code></td></tr>
-          <tr><td class="field-name">8</td><td class="field-name">EM_CONTACTLESS_MAGSTRIPE</td><td><code>TAP</code></td></tr>
-          <tr><td class="field-name">9</td><td class="field-name">EM_CONTACTLESS_DOMESTIC</td><td><code>TAP</code></td></tr>
-          <tr><td class="field-name">10</td><td class="field-name">EM_CONTACTLESS_NFC</td><td><code>TAP</code></td></tr>
-          <tr><td class="field-name">11</td><td class="field-name">EM_CONTACTLESS_VAS</td><td><code>TAP</code></td></tr>
-          <tr><td class="field-name">12</td><td class="field-name">EM_SMC</td><td><code>INSERT</code></td></tr>
-          <tr><td class="field-name">13</td><td class="field-name">EM_ALIPAY</td><td>—</td></tr>
-          <tr><td class="field-name">14</td><td class="field-name">EM_WECHAT</td><td>—</td></tr>
-          <tr><td class="field-name">15</td><td class="field-name">EM_END</td><td>—</td></tr>
-          <tr><td class="field-name">16</td><td class="field-name">EM_ECOMMERCE</td><td><code>ECOMMERCE</code></td></tr>
-          <tr><td class="field-name">17</td><td class="field-name">EM_CENTRAPAY</td><td>—</td></tr>
-          <tr><td class="field-name">18</td><td class="field-name">EM_GIFT_REDEEM</td><td>—</td></tr>
-          <tr><td class="field-name">19</td><td class="field-name">EM_DIRECTPAY</td><td>—</td></tr>
+        <p class="ref-table-caption">Used in Transaction Response (<code>iEntryMode</code>) and Card Status Check response (<code>EntryMode</code>).</p>
+        <table class="field-table"><thead><tr><th>Value</th><th>Name</th></tr></thead><tbody>
+          <tr><td class="field-name">0</td><td class="field-name">EM_NONE</td></tr>
+          <tr><td class="field-name">1</td><td class="field-name">EM_POS</td></tr>
+          <tr><td class="field-name">2</td><td class="field-name">EM_IMPRINT</td></tr>
+          <tr><td class="field-name">3</td><td class="field-name">EM_MOTO</td></tr>
+          <tr><td class="field-name">4</td><td class="field-name">EM_SWIPED</td></tr>
+          <tr><td class="field-name">5</td><td class="field-name">EM_MANUAL</td></tr>
+          <tr><td class="field-name">6</td><td class="field-name">EM_RFID</td></tr>
+          <tr><td class="field-name">7</td><td class="field-name">EM_CONTACTLESS_ISO</td></tr>
+          <tr><td class="field-name">8</td><td class="field-name">EM_CONTACTLESS_MAGSTRIPE</td></tr>
+          <tr><td class="field-name">9</td><td class="field-name">EM_CONTACTLESS_DOMESTIC</td></tr>
+          <tr><td class="field-name">10</td><td class="field-name">EM_CONTACTLESS_NFC</td></tr>
+          <tr><td class="field-name">11</td><td class="field-name">EM_CONTACTLESS_VAS</td></tr>
+          <tr><td class="field-name">12</td><td class="field-name">EM_SMC</td></tr>
+          <tr><td class="field-name">13</td><td class="field-name">EM_ALIPAY</td></tr>
+          <tr><td class="field-name">14</td><td class="field-name">EM_WECHAT</td></tr>
+          <tr><td class="field-name">15</td><td class="field-name">EM_END</td></tr>
+          <tr><td class="field-name">16</td><td class="field-name">EM_ECOMMERCE</td></tr>
+          <tr><td class="field-name">17</td><td class="field-name">EM_CENTRAPAY</td></tr>
+          <tr><td class="field-name">18</td><td class="field-name">EM_GIFT_REDEEM</td></tr>
+          <tr><td class="field-name">19</td><td class="field-name">EM_DIRECTPAY</td></tr>
         </tbody></table>
       </div>
       <div id="ref-enum-05" class="ref-table-anchor" style="margin-top:20px;">
@@ -1651,7 +1625,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <div id="ref-enum-06" class="ref-table-anchor" style="margin-top:20px;">
         <div class="table-label">Table ENUM-06 — <code>iCustomerLanguage</code> field values</div>
         <p class="ref-table-caption">Locale code → language name → numeric value (payment app locale catalog; default supported locale is <code>en_US</code> = 1).</p>
-                <table class="field-table enum-compact"><thead><tr><th>Locale</th><th>Language</th><th>Value</th></tr></thead><tbody>
+        <table class="field-table enum-compact"><thead><tr><th>Locale</th><th>Language</th><th>Value</th></tr></thead><tbody>
           <tr><td class="field-name">en_US</td><td>English (US)</td><td>1</td></tr>
           <tr><td class="field-name">de_DE</td><td>German (Germany)</td><td>2</td></tr>
           <tr><td class="field-name">zh_CN</td><td>Chinese (PRC)</td><td>3</td></tr>
@@ -1754,7 +1728,6 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "TxnRef": "12345567890",
   "AsyncMode": "0",
   "WithReceiptImageData": "1",
-  "WithReceiptModel": "1",
   "ReceiptType": 1
 }</code></pre>
       </div>
@@ -1785,36 +1758,10 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       "lszSTAN": "000018",
       "lszEndCardNumber": "2955",
       "szMaskedCardNumber": "**** ***** **** 2955",
-      "fOffline": "0",
-      "wszMerchantIDNumber": "10009862005",
-      "wszTerminalIDNumber": "00986205",
-      "szRID": "A000000004",
-      "szPIX": "1010",
-      "szAID": "A0000000041010",
-      "szTVR": "002004800",
-      "szTSI": "0000",
-      "szARQC": "D4747B3A24B30AF6",
-      "szATC": "0FF8",
-      "szCardType": "Visa",
       "PID": 8,
       "Date": "20240404",
       "Time": "15:14:02",
-      "ReceiptType": 1,
-      "ReceiptModel": {
-        "TerminalId": "00986205",
-        "MerchantId": "10009862005",
-        "DateTime": "04/04/24 15:14:02",
-        "STANNumber": "000018",
-        "Amount": 100,
-        "Total": 100,
-        "CurrencyCode": 36,
-        "MaskedPan": "**** ***** **** 2955",
-        "EntryMode": "TAP",
-        "AuthCode": "327710",
-        "ResponseCode": "00",
-        "CopyType": "CUSTOMER COPY",
-        "Approved": true
-      }
+      "ReceiptType": 1
     }
   }
 }</code></pre></div>
@@ -1839,7 +1786,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   </div><!-- end txn-master -->
 
   <div class="txn-subsection-divider"><span>Transaction Types</span></div>
-  <!-- ══ TXN SUB: Purchase ══ -->
+  <!--  TXN SUB: Purchase  -->
   <div class="section-container txn-subsection" id="purchase">
     <div class="middle-col">
       <h3 class="subsection-title">Purchase <span class="txn-type-badge">TxnType: <code>P</code></span></h3>
@@ -1851,7 +1798,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">TxnType</td><td class="field-type">string(3)</td><td><span class="badge badge-m">M</span></td><td>Must be <code>"P"</code> (Purchase).</td></tr>
           <tr><td class="field-name">Amount</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Amount of sale in cents. Must be greater than 0.</td></tr>
-          <tr><td class="field-name">EnableTip</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>Indicates could Tip or not. Default <code>'0'</code> (Disabled Tip). See <a class="doc-table-ref" href="#transaction">EnableTip notes</a>.</td></tr>
+          <tr><td class="field-name">EnableTip</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Indicates could Tip or not. Default <code>'0'</code> (Disabled Tip). See <a class="doc-table-ref" href="#transaction">EnableTip notes</a>.</td></tr>
           <tr><td class="field-name">AmtTip</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>AmtTip of the sale in cents.</td></tr>
         </tbody>
       </table>
@@ -1874,7 +1821,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Refund ══ -->
+  <!--  TXN SUB: Refund  -->
   <div class="section-container txn-subsection" id="refund">
     <div class="middle-col">
       <h3 class="subsection-title">Refund <span class="txn-type-badge">TxnType: <code>R</code></span></h3>
@@ -1905,7 +1852,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Cash Out ══ -->
+  <!--  TXN SUB: Cash Out  -->
   <div class="section-container txn-subsection" id="cashout">
     <div class="middle-col">
       <h3 class="subsection-title">Cash Out <span class="txn-type-badge">TxnType: <code>C</code></span></h3>
@@ -1936,7 +1883,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Purchase &amp; Cash ══ -->
+  <!--  TXN SUB: Purchase &amp; Cash  -->
   <div class="section-container txn-subsection" id="purchasecash">
     <div class="middle-col">
       <h3 class="subsection-title">Purchase &amp; Cash <span class="txn-type-badge">TxnType: <code>PC</code></span></h3>
@@ -1969,7 +1916,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: MOTO Purchase ══ -->
+  <!--  TXN SUB: MOTO Purchase  -->
   <div class="section-container txn-subsection" id="motopurchase">
     <div class="middle-col">
       <h3 class="subsection-title">MOTO Purchase <span class="txn-type-badge">TxnType: <code>MP</code></span></h3>
@@ -1981,7 +1928,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">TxnType</td><td class="field-type">string(3)</td><td><span class="badge badge-m">M</span></td><td>Must be <code>"MP"</code> (MOTO Purchase).</td></tr>
           <tr><td class="field-name">Amount</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Amount in cents. Must be greater than 0.</td></tr>
-          <tr><td class="field-name">EnableTip</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>Indicates could Tip or not. Default <code>'0'</code>.</td></tr>
+          <tr><td class="field-name">EnableTip</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Whether tip entry is offered. Default disabled.</td></tr>
           <tr><td class="field-name">AmtTip</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>AmtTip of the sale in cents.</td></tr>
           <tr><td class="field-name">Pan</td><td class="field-type">string(20)</td><td><span class="badge badge-o">O</span></td><td>Card number. If omitted, operator enters on terminal.</td></tr>
           <tr><td class="field-name">DateExpiry</td><td class="field-type">string(4)</td><td><span class="badge badge-o">O</span></td><td>Card expiry in <code>MMYY</code> format.</td></tr>
@@ -2012,7 +1959,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: MOTO Refund ══ -->
+  <!--  TXN SUB: MOTO Refund  -->
   <div class="section-container txn-subsection" id="motorefund">
     <div class="middle-col">
       <h3 class="subsection-title">MOTO Refund <span class="txn-type-badge">TxnType: <code>MR</code></span></h3>
@@ -2052,7 +1999,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
 
   <div class="txn-subsection-divider"><span>Pre-auth Family</span></div>
 
-  <!-- ══ PRE-AUTH FAMILY OVERVIEW ══ -->
+  <!--  PRE-AUTH FAMILY OVERVIEW  -->
   <div class="section-container overview-section" id="preauth-family">
     <div class="middle-col">
       <h2 class="section-title">Pre-auth Family — Developer Guide</h2>
@@ -2094,7 +2041,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Pre-auth ══ -->
+  <!--  TXN SUB: Pre-auth  -->
   <div class="section-container txn-subsection" id="preauth">
     <div class="middle-col">
       <h3 class="subsection-title">Pre-auth <span class="txn-type-badge">TxnType: <code>PA</code></span></h3>
@@ -2129,7 +2076,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Pre-auth Complete ══ -->
+  <!--  TXN SUB: Pre-auth Complete  -->
   <div class="section-container txn-subsection" id="preauthcomplete">
     <div class="middle-col">
       <h3 class="subsection-title">Pre-auth Complete <span class="txn-type-badge">TxnType: <code>AC</code></span></h3>
@@ -2170,7 +2117,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Pre-auth Cancel ══ -->
+  <!--  TXN SUB: Pre-auth Cancel  -->
   <div class="section-container txn-subsection" id="preauthcancel">
     <div class="middle-col">
       <h3 class="subsection-title">Pre-auth Cancel <span class="txn-type-badge">TxnType: <code>PAC</code></span></h3>
@@ -2209,7 +2156,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Pre-auth Top Up ══ -->
+  <!--  TXN SUB: Pre-auth Top Up  -->
   <div class="section-container txn-subsection" id="preauthtopup">
     <div class="middle-col">
       <h3 class="subsection-title">Pre-auth Top Up <span class="txn-type-badge">TxnType: <code>PT</code></span></h3>
@@ -2250,7 +2197,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Pre-auth Partial ══ -->
+  <!--  TXN SUB: Pre-auth Partial  -->
   <div class="section-container txn-subsection" id="preauthpartial">
     <div class="middle-col">
       <h3 class="subsection-title">Pre-auth Partial <span class="txn-type-badge">TxnType: <code>PP</code></span></h3>
@@ -2291,7 +2238,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══ TXN SUB: Pre-auth Delayed ══ -->
+  <!--  TXN SUB: Pre-auth Delayed  -->
   <div class="section-container txn-subsection" id="preauthdelayed">
     <div class="middle-col">
       <h3 class="subsection-title">Pre-auth Delayed <span class="txn-type-badge">TxnType: <code>PD</code></span></h3>
@@ -2334,7 +2281,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   </div>
 
 
-  <!-- ══════════════════ SEARCH TRANSACTION ══════════════════ -->
+  <!--  SEARCH TRANSACTION  -->
   <div class="section-container" id="searchtransaction">
     <div class="middle-col">
       <h2 class="section-title">Search Transaction</h2>
@@ -2348,13 +2295,14 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Specify the merchant to execute the transaction. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
           <tr><td class="field-name">FuncType</td><td class="field-type">string(15)</td><td><span class="badge badge-m">M</span></td><td>Type of stored records to retrieve. Controls which follow-up operations the results support — see <a class="doc-table-ref" href="#ref-enum-11">Table ENUM-11</a>.</td></tr>
+          <tr><td class="field-name">TxnRef</td><td class="field-type">string(16)</td><td><span class="badge badge-o">O</span></td><td>Filter by transaction reference number.</td></tr>
           <tr><td class="field-name">AuthCode</td><td class="field-type">string(6)</td><td><span class="badge badge-o">O</span></td><td>Filter by authorization (approval) code.</td></tr>
           <tr><td class="field-name">Date</td><td class="field-type">string(8)</td><td><span class="badge badge-o">O</span></td><td>Filter by transaction date. Format <code>YYYYMMDD</code>.</td></tr>
           <tr><td class="field-name">Time</td><td class="field-type">string(10)</td><td><span class="badge badge-o">O</span></td><td>Filter by transaction time. Format <code>hh:mm:ss</code>.</td></tr>
           <tr><td class="field-name">Stan</td><td class="field-type">string(6)</td><td><span class="badge badge-o">O</span></td><td>Filter by STAN (Systems Trace Audit Number).</td></tr>
           <tr><td class="field-name">Last4Digits</td><td class="field-type">string(4)</td><td><span class="badge badge-o">O</span></td><td>Filter by last four digits of the card number.</td></tr>
           <tr><td class="field-name">Amount</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>Filter by approved amount in cents.</td></tr>
-          <tr><td class="field-name">ExAmount</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>Amount matching mode when filtering by <code>Amount</code>. <code>"1"</code> = exact match; <code>"0"</code> = same-dollar range match. See note below.</td></tr>
+          <tr><td class="field-name">ExAmount</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Amount matching mode when filtering by <code>Amount</code>. True = exact match; false = same-dollar range match. See note below.</td></tr>
         </tbody>
       </table>
       <div class="info-card" style="margin-top:14px;">
@@ -2457,7 +2405,88 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ RE-PRINT AUTH ══════════════════ -->
+  <!--  APM TRANSACTION  -->
+  <div class="section-container" id="apmtransaction">
+    <div class="middle-col">
+      <h2 class="section-title">APM Transaction</h2>
+      <div class="section-desc">
+        <p>Alternative payment methods (Alipay, WeChat Pay, CentraPay, DirectPay) use a <strong>dedicated endpoint</strong> — <code>POST .../apmtransaction</code>. The request schema is similar to a card transaction but uses APM-specific <code>TxnType</code> values and adds <code>OriginalAmount</code> for refunds.</p>
+        <p>The <strong>response</strong> uses the same model as card transactions — see <a class="doc-table-ref" href="#transaction-response">Transaction Response</a> (<code>Response.Transaction</code> object).</p>
+      </div>
+      <div class="table-label">APM request fields</div>
+      <table class="field-table">
+        <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>M/O</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Specify the merchant. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
+          <tr><td class="field-name">TxnType</td><td class="field-type">string(9)</td><td><span class="badge badge-m">M</span></td><td>APM transaction type — see table below (not the card <code>P</code>/<code>R</code> codes).</td></tr>
+          <tr><td class="field-name">Amount</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Transaction amount in cents. Must be greater than 0 for purchase types.</td></tr>
+          <tr><td class="field-name">OriginalAmount</td><td class="field-type">long</td><td><span class="badge badge-c">C</span></td><td>Original purchase amount in cents. <strong>Mandatory</strong> for <code>ALIREF</code>, <code>WEREF</code>, and <code>DIRECTREF</code>. Optional for <code>CENTRAREF</code>.</td></tr>
+          <tr><td class="field-name">TxnRef</td><td class="field-type">string(16)</td><td><span class="badge badge-o">O</span></td><td>Reference number on the receipt.</td></tr>
+          <tr><td class="field-name">OrderID</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Order identifier for stored-transaction lookup via <a class="doc-table-ref" href="#querystoredtransaction">Query Store Transaction</a>.</td></tr>
+          <tr><td class="field-name">AsyncMode</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Default disabled. Enable async mode — see <a class="doc-table-ref" href="#overview-syncasync">Sync vs Async</a>.</td></tr>
+          <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, response includes <code>ReceiptData</code> and <code>DigitalSig</code>.</td></tr>
+          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing for this transaction.</td></tr>
+          <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
+          <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
+        </tbody>
+      </table>
+      <div class="table-label" style="margin-top:20px;">TxnType values (APM)</div>
+      <table class="field-table">
+        <thead><tr><th>TxnType</th><th>Operation</th></tr></thead>
+        <tbody>
+          <tr><td class="field-name">ALIPUR</td><td>Alipay purchase</td></tr>
+          <tr><td class="field-name">WEPUR</td><td>WeChat Pay purchase</td></tr>
+          <tr><td class="field-name">CENTRAPUR</td><td>CentraPay purchase</td></tr>
+          <tr><td class="field-name">DIRECTPUR</td><td>DirectPay purchase</td></tr>
+          <tr><td class="field-name">ALIREF</td><td>Alipay refund</td></tr>
+          <tr><td class="field-name">WEREF</td><td>WeChat Pay refund</td></tr>
+          <tr><td class="field-name">CENTRAREF</td><td>CentraPay refund</td></tr>
+          <tr><td class="field-name">DIRECTREF</td><td>DirectPay refund</td></tr>
+        </tbody>
+      </table>
+      <p class="txn-common-ref" style="margin-top:14px;">Response fields — same as <a class="doc-table-ref" href="#transaction-response">Transaction Response</a>. Poll with <a class="doc-table-ref" href="#querytransaction">Query Transaction</a> when <code>AsyncMode</code> is enabled.</p>
+    </div>
+    <div class="right-col">
+      <div class="url-block"><div class="url-block-label">Endpoint</div><div class="endpoint-url"><span class="http-method">POST</span> https://<span class="url-var">{{pos-server}}</span>:<span class="url-var">{{pos-port}}</span>/v1/sessions/<span class="url-var">{{sessionId}}</span>/apmtransaction</div></div>
+      <div class="code-block-wrap">
+        <div class="code-tabs">
+          <div class="code-tab active" onclick="switchTab(this,'apm-req')">CentraPay purchase</div>
+          <div class="code-tab" onclick="switchTab(this,'apm-req')">Alipay refund</div>
+        </div>
+        <div class="code-panel active" id="apm-req-0"><pre><code class="language-json">{
+  "Merchant": "01",
+  "TxnType": "CENTRAPUR",
+  "Amount": 1500,
+  "TxnRef": "APM-001",
+  "AsyncMode": false,
+  "WithReceiptImageData": true,
+  "ReceiptType": 1
+}</code></pre></div>
+        <div class="code-panel" id="apm-req-1"><pre><code class="language-json">{
+  "Merchant": "01",
+  "TxnType": "ALIREF",
+  "Amount": 1500,
+  "OriginalAmount": 1500,
+  "AsyncMode": false
+}</code></pre></div>
+      </div>
+      <div class="code-block-wrap code-single"><div class="code-block-label">Response</div>
+        <p style="font-size:13px;color:#555;margin-bottom:8px;">Same envelope and <code>Response.Transaction</code> object as <a class="doc-table-ref" href="#transaction-response">Transaction Response</a>. <code>ResponseType</code> is <code>"apmtransaction"</code>.</p>
+        <pre><code class="language-json">{
+  "SessionId": "{{sessionId}}",
+  "ResponseType": "apmtransaction",
+  "Response": {
+    "Transaction": {
+      "Success": true,
+      "ResponseText": "APPROVED",
+      "TxnType": "CENTRAPUR"
+    }
+  }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <!--  RE-PRINT AUTH  -->
   <div class="section-container" id="reprintauth">
     <div class="middle-col">
       <h2 class="section-title">Re-print Auth</h2>
@@ -2479,19 +2508,20 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <table class="field-table">
         <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>M/O</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Specify the merchant to execute the transaction. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
-          <tr><td class="field-name">lszApprovalCode</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Approval code of the transaction to reprint.</td></tr>
-          <tr><td class="field-name">lszSTAN</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>STAN of the transaction to reprint.</td></tr>
+          <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Merchant to execute the reprint. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
+          <tr><td class="field-name">lszApprovalCode</td><td class="field-type">string</td><td><span class="badge badge-c">C</span></td><td>Approval code of the transaction to reprint. With <code>lszSTAN</code>, targets a specific receipt. If both are omitted, the terminal reprints the <strong>last receipt</strong>.</td></tr>
+          <tr><td class="field-name">lszSTAN</td><td class="field-type">string</td><td><span class="badge badge-c">C</span></td><td>STAN of the transaction to reprint. Pair with <code>lszApprovalCode</code> when reprinting a specific record.</td></tr>
+          <tr><td class="field-name">OriginalTxnRef</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Customer/reference number carried on the reprint.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
-          <tr><td class="field-name">WithReceiptModel</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>If <code>'1'</code>, response includes a structured <code>ReceiptModel</code> object. See <a class="doc-table-ref" href="#receipt-model">ReceiptModel</a>.</td></tr>
+          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable physical receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="info-card" style="margin-top:14px;">
         <h4>Linking — Re-print Auth</h4>
-        <p><code>lszApprovalCode</code> and <code>lszSTAN</code> identify which pre-auth family receipt to reprint.</p>
+        <p><code>lszApprovalCode</code> and <code>lszSTAN</code> identify which pre-auth family receipt to reprint:</p>
         <ul>
           <li><strong>Option 1 — Search Transaction:</strong> Call <a class="doc-table-ref" href="#searchtransaction">Search Transaction</a> with <code>FuncType: "ReprintPreAuth"</code>, pick a record from <code>Response.Transactions[]</code>, and use its <code>lszApprovalCode</code> and <code>lszSTAN</code>.</li>
-          <li><strong>Option 2 — POS-managed:</strong> Pass AuthCode and STAN you saved from the original pre-auth family transaction response.</li>
+          <li><strong>Option 2 — POS-managed:</strong> Pass AuthCode and STAN saved from the original pre-auth family transaction response.</li>
         </ul>
       </div>
       <div class="table-label" id="reprint-response">Reprint response fields (shared)</div>
@@ -2501,12 +2531,11 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"reprint"</code>.</td></tr>
           <tr><td class="field-name">Merchant</td><td class="field-type">number</td><td><span class="badge badge-m">M</span></td><td>Merchant identifier.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=success, <code>"0"</code>=failure.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the operation succeeded (true) or failed (false).</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Response description (e.g. <code>"Reprinted Successfully"</code>).</td></tr>
           <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Receipt content.</td></tr>
           <tr><td class="field-name">ReceiptLogo</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Base64-encoded receipt logo.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Receipt format returned. See <a class="doc-table-ref" href="#ref-res-01">Table RES-01</a>.</td></tr>
-          <tr><td class="field-name">ReceiptModel</td><td class="field-type">object</td><td><span class="badge badge-o">O</span></td><td>Structured receipt data for custom receipt rendering. Returned when <code>WithReceiptModel</code> is <code>'1'</code> in the request. See <a class="doc-table-ref" href="#receipt-model">ReceiptModel</a>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -2517,8 +2546,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "Merchant": "01",
   "lszApprovalCode": "442151",
   "lszSTAN": "000024",
-  "ReceiptType": 1,
-  "WithReceiptModel": "1"
+  "ReceiptType": 1
 }</code></pre></div>
       <div class="code-block-wrap">
         <div class="code-tabs">
@@ -2533,22 +2561,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     "Success": "1",
     "ResponseText": "Reprinted Successfully",
     "ReceiptData": "...",
-    "ReceiptType": 1,
-    "ReceiptModel": {
-      "TerminalId": "00986205",
-      "MerchantId": "10009862005",
-      "DateTime": "04/04/24 15:14:02",
-      "STANNumber": "000018",
-      "Amount": 100,
-      "Total": 100,
-      "CurrencyCode": 36,
-      "MaskedPan": "**** ***** **** 2955",
-      "EntryMode": "TAP",
-      "AuthCode": "327710",
-      "ResponseCode": "00",
-      "CopyType": "CUSTOMER COPY",
-      "Approved": true
-    }
+    "ReceiptType": 1
   }
 }</code></pre></div>
         <div class="code-panel" id="reprintauth-resp-1"><pre><code class="language-json">{
@@ -2565,7 +2578,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ REPRINT RECEIPT ══════════════════ -->
+  <!--  REPRINT RECEIPT  -->
   <div class="section-container" id="reprintreceipt">
     <div class="middle-col">
       <h2 class="section-title">Reprint Receipt</h2>
@@ -2575,11 +2588,11 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       </div>
       <div class="info-card" style="margin-top:14px;">
         <h4>Linking — Reprint Receipt</h4>
-        <p><code>lszApprovalCode</code> and <code>lszSTAN</code> identify which transaction receipt to reprint. Three options:</p>
+        <p><code>lszApprovalCode</code> and <code>lszSTAN</code> identify which transaction receipt to reprint:</p>
         <ul>
           <li><strong>Option 1 — Search Transaction:</strong> Call <a class="doc-table-ref" href="#searchtransaction">Search Transaction</a> with <code>FuncType: "Reprint"</code>, pick a record from <code>Response.Transactions[]</code>, and use its <code>lszApprovalCode</code> and <code>lszSTAN</code>.</li>
-          <li><strong>Option 2 — POS-managed:</strong> Pass AuthCode and STAN you saved from the original transaction response.</li>
-          <li><strong>Option 3 — Last receipt:</strong> Leave <code>lszApprovalCode</code> and <code>lszSTAN</code> empty; the terminal reprints the last receipt.</li>
+          <li><strong>Option 2 — POS-managed:</strong> Pass AuthCode and STAN saved from the original transaction response.</li>
+          <li><strong>Option 3 — Last receipt:</strong> Omit <code>lszApprovalCode</code> and <code>lszSTAN</code>; the terminal reprints the last receipt.</li>
         </ul>
       </div>
     </div>
@@ -2608,7 +2621,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ CARD STATUS CHECK ══════════════════ -->
+  <!--  CARD STATUS CHECK  -->
   <div class="section-container" id="cardstatus">
     <div class="middle-col">
       <h2 class="section-title">Card Status Check</h2>
@@ -2619,7 +2632,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Specify the merchant to execute the transaction. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
-          <tr><td class="field-name">WithReceiptModel</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>If <code>'1'</code>, response includes a structured <code>ReceiptModel</code> object. See <a class="doc-table-ref" href="#receipt-model">ReceiptModel</a>.</td></tr>
+          <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, response includes <code>ReceiptData</code> and <code>ReceiptLogo</code>.</td></tr>
+          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="table-label">Response Fields</div>
@@ -2628,7 +2642,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"querycard"</code>.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=approved, <code>"0"</code>=declined.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the transaction is approved (true) or declined (false).</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Response description.</td></tr>
           <tr><td class="field-name">CardType</td><td class="field-type">uint</td><td><span class="badge badge-o">O</span></td><td>Card type code.</td></tr>
           <tr><td class="field-name">CardName</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Cardholder name.</td></tr>
@@ -2639,7 +2653,6 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the receipt data of the transaction.</td></tr>
           <tr><td class="field-name">ReceiptLogo</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the logo to be printed on the receipt.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Receipt format returned. See <a class="doc-table-ref" href="#ref-res-01">Table RES-01</a>.</td></tr>
-          <tr><td class="field-name">ReceiptModel</td><td class="field-type">object</td><td><span class="badge badge-o">O</span></td><td>Structured receipt data for custom receipt rendering. Returned when <code>WithReceiptModel</code> is <code>'1'</code> in the request. See <a class="doc-table-ref" href="#receipt-model">ReceiptModel</a>.</td></tr>
         </tbody>
       </table>
       <p class="txn-common-ref" style="margin-top:12px;"><code>EntryMode</code> values — see <a class="doc-table-ref" href="#ref-enum-04">Table ENUM-04</a> under <a class="doc-table-ref" href="#transaction-field-enums">Transaction → Field Enums</a>.</p>
@@ -2649,8 +2662,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <div class="code-block-wrap"><div class="code-block-label">Request Example</div>
         <pre><code class="language-json">{
   "Merchant": "01",
-  "ReceiptType": 1,
-  "WithReceiptModel": "1"
+  "ReceiptType": 1
 }</code></pre></div>
       <div class="code-block-wrap">
         <div class="code-tabs">
@@ -2670,17 +2682,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     "AuthCode": "329514",
     "ReceiptData": "...",
     "ReceiptLogo": "iVBORw0KGgoAAAANSUhEUg...",
-    "ReceiptType": 1,
-    "ReceiptModel": {
-      "TerminalId": "00986205",
-      "MerchantId": "10009862005",
-      "DateTime": "04/04/24 15:14:02",
-      "MaskedPan": "**** ***** **** 1111",
-      "EntryMode": "INSERT",
-      "AuthCode": "329514",
-      "ResponseCode": "00",
-      "Approved": true
-    }
+    "ReceiptType": 1
   }
 }</code></pre></div>
         <div class="code-panel" id="cardstatus-resp-1"><pre><code class="language-json">{
@@ -2696,7 +2698,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ SETTLEMENT ENQUIRY ══════════════════ -->
+  <!--  SETTLEMENT ENQUIRY  -->
   <div class="section-container" id="settlementenquiry">
     <div class="middle-col">
       <h2 class="section-title">Settlement Enquiry</h2>
@@ -2720,10 +2722,11 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Specify the merchant to execute the transaction. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
           <tr><td class="field-name">SettlementType</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"E"</code> = Enquiry, <code>"C"</code> = Cutover.</td></tr>
-          <tr><td class="field-name">SettlementDate</td><td class="field-type">string(10)</td><td><span class="badge badge-m">M</span></td><td>Settlement date in <code>DD/MM/YYYY</code> format. <strong>Enquiry only</strong> — omit for Cutover.</td></tr>
-          <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>Set to <code>"1"</code> to include <code>ReceiptData</code> and <code>ReceiptLogo</code> in the response.</td></tr>
+          <tr><td class="field-name">SettlementDate</td><td class="field-type">string(10)</td><td><span class="badge badge-o">O</span></td><td>Settlement date in <code>DD/MM/YYYY</code> format. <strong>Required for Enquiry</strong> — omit for Cutover.</td></tr>
+          <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, include <code>ReceiptData</code> and <code>ReceiptLogo</code> in the response.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
-          <tr><td class="field-name">IsPrintDisabled</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td><code>"1"</code> = disable receipt printing, <code>"0"</code> = print receipt.</td></tr>
+          <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
+          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="table-label" id="settlement-response">Settlement response fields (shared)</div>
@@ -2733,7 +2736,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"settlement"</code>.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code> approved, <code>"0"</code> declined.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the transaction is approved (true) or declined (false).</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Text of response. Commonly occurs when a transaction is declined.</td></tr>
           <tr><td class="field-name">Merchant</td><td class="field-type">number</td><td><span class="badge badge-m">M</span></td><td>Merchant identifier.</td></tr>
           <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Settlement receipt content.</td></tr>
@@ -2749,8 +2752,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "Merchant": "01",
   "SettlementType": "E",
   "SettlementDate": "21/05/2026",
-  "IsPrintDisabled": "1",
-  "WithReceiptImageData": "1",
+  "DisablePrinting": false,
+  "WithReceiptImageData": true,
   "ReceiptType": 1
 }</code></pre></div>
       <div class="code-block-wrap">
@@ -2763,7 +2766,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "ResponseType": "settlement",
   "Response": {
     "Merchant": 1,
-    "Success": "1",
+    "Success": true,
     "ReceiptData": "...",
     "ReceiptType": 1
   }
@@ -2773,7 +2776,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "ResponseType": "settlement",
   "Response": {
     "Merchant": 1,
-    "Success": "0",
+    "Success": false,
     "ResponseText": "Transaction Cancelled",
     "ReceiptType": 1
   }
@@ -2782,7 +2785,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ SETTLEMENT CUTOVER ══════════════════ -->
+  <!--  SETTLEMENT CUTOVER  -->
   <div class="section-container" id="settlementcutover">
     <div class="middle-col">
       <h2 class="section-title">Settlement Cutover</h2>
@@ -2797,8 +2800,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <pre><code class="language-json">{
   "Merchant": "01",
   "SettlementType": "C",
-  "IsPrintDisabled": "1",
-  "WithReceiptImageData": "1",
+  "DisablePrinting": false,
+  "WithReceiptImageData": true,
   "ReceiptType": 1
 }</code></pre></div>
       <div class="code-block-wrap">
@@ -2811,7 +2814,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "ResponseType": "settlement",
   "Response": {
     "Merchant": 1,
-    "Success": "1",
+    "Success": true,
     "ReceiptData": "...",
     "ReceiptType": 1
   }
@@ -2821,7 +2824,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "ResponseType": "settlement",
   "Response": {
     "Merchant": 1,
-    "Success": "0",
+    "Success": false,
     "ResponseText": "Cannot Complete",
     "ReceiptType": 1
   }
@@ -2830,7 +2833,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ LOGON HOST ══════════════════ -->
+  <!--  LOGON HOST  -->
   <div class="section-container" id="logon">
     <div class="middle-col">
       <h2 class="section-title">Manual Host Logon</h2>
@@ -2848,7 +2851,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"logon"</code>.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=success, <code>"0"</code>=failure.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the operation succeeded (true) or failed (false).</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Error description on failure.</td></tr>
         </tbody>
       </table>
@@ -2883,7 +2886,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ PRINT STORED ══════════════════ -->
+  <!--  PRINT STORED  -->
   <div class="section-container" id="printstored">
     <div class="middle-col">
       <h2 class="section-title">Print Stored Transactions</h2>
@@ -2938,7 +2941,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ PRINT PENDING ══════════════════ -->
+  <!--  PRINT PENDING  -->
   <div class="section-container" id="printpending">
     <div class="middle-col">
       <h2 class="section-title">Print Pending Transactions</h2>
@@ -2979,7 +2982,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ CANCEL TRANSACTION ══════════════════ -->
+  <!--  CANCEL TRANSACTION  -->
   <div class="section-container" id="canceltransaction">
     <div class="middle-col">
       <h2 class="section-title">Cancel Transaction</h2>
@@ -2993,7 +2996,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the transaction being cancelled.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"canceltransaction"</code>.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=cancelled, <code>"0"</code>=cancellation declined.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>True = cancelled; false = cancellation declined.</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Response description.</td></tr>
         </tbody>
       </table>
@@ -3029,13 +3032,12 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ QUERY TRANSACTION ══════════════════ -->
+  <!--  QUERY TRANSACTION  -->
   <div class="section-container" id="querytransaction">
     <div class="middle-col">
       <h2 class="section-title">Query Transaction</h2>
       <div class="section-desc">
         <p>Polls the current status of a transaction initiated in async mode. The <code>sessionId</code> in the URL must match the original transaction's <code>sessionId</code>.</p>
-        <p>If the <code>sessionId</code> doesn't match the current active transaction, the terminal looks up stored records by that <code>sessionId</code> — useful for recovering from power failure or connection drops.</p>
         <p>When <code>Status = 11</code> (<code>WaitingForSignatureConfirmationFromClient</code>) and <code>DigitalSig</code> is present in the response, call <strong>Approve Signature</strong> with the same <code>sessionId</code> — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</p>
       </div>
       <div class="table-label">Response Fields</div>
@@ -3044,9 +3046,9 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the transaction.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"querytransaction"</code>.</td></tr>
-          <tr><td class="field-name">Status</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Transaction status code. Some possible values are mentioned in <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
+          <tr><td class="field-name">Status</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Transaction status code. Possible values are listed in <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
           <tr><td class="field-name">StatusText</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Text of status of transaction. See <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
-          <tr><td class="field-name">IsCancelable</td><td class="field-type">string(1)</td><td><span class="badge badge-o">O</span></td><td>Whether the current async flow can be canceled at this stage (<code>"1"</code>=cancelable, <code>"0"</code>=not cancelable).</td></tr>
+          <tr><td class="field-name">IsCancelable</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Whether the current async flow can be canceled at this stage.</td></tr>
           <tr><td class="field-name">PrinterStatus</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Printer state text returned by the terminal when available (for example out-of-paper / ready).</td></tr>
           <tr><td class="field-name">Transaction</td><td class="field-type">object</td><td><span class="badge badge-m">M</span></td><td>Includes the response transactions corresponding to the FuncType on the terminal. This field has a value only when the status of the transaction equals <code>1</code> (<code>TransactionCompleted</code>) — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
         </tbody>
@@ -3096,19 +3098,21 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       </div>
     </div>
   </div>
-
-  <!-- ══════════════════ OFFLINE TRANSMISSION ══════════════════ -->
+  <!--  OFFLINE TRANSMISSION  -->
   <div class="section-container" id="offlinetransmission">
     <div class="middle-col">
       <h2 class="section-title">Offline Transmission</h2>
       <div class="section-desc">
-        <p>Transmits stored offline transactions from the terminal to the host. Use this endpoint to upload offline/EOV transactions that were stored when the terminal could not go online. Available from version 1.2.27.48.</p>
+        <p>Transmits stored offline transactions from the terminal to the host. Use this endpoint to upload offline/EOV transactions that were stored when the terminal could not go online.</p>
       </div>
       <div class="table-label">Request Body Fields</div>
       <table class="field-table">
         <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>M/O</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-m">M</span></td><td>Specify the merchant to execute the transmission. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
+          <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format for any receipt data returned. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
+          <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
+          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="table-label">Response Fields</div>
@@ -3117,10 +3121,13 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request transaction.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string(23)</td><td><span class="badge badge-m">M</span></td><td>Always <code>"transmitofflinetrans"</code>.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=upload complete or nothing to upload, <code>"0"</code>=upload failed.</td></tr>
-          <tr><td class="field-name">ResponseText</td><td class="field-type">string(64)</td><td><span class="badge badge-m">M</span></td><td>Response description (e.g. <code>Transmission Complete</code>, <code>No Offline Trans To Upload</code>, <code>Processor Not Found</code>, <code>Transaction Upload Failed</code>).</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the transmission succeeded (true) or failed (false).</td></tr>
+          <tr><td class="field-name">ResponseText</td><td class="field-type">string(64)</td><td><span class="badge badge-m">M</span></td><td>Response description (e.g. <code>TRANSMISSION COMPLETE</code>, <code>No Offline Trans To Upload</code>).</td></tr>
           <tr><td class="field-name">TransmissionDate</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Date used for searching. Format: <code>YYYYMMDD</code>.</td></tr>
           <tr><td class="field-name">TransmissionTime</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Time used for searching. Format: <code>hh:mm:ss</code>.</td></tr>
+          <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Receipt content when returned by the terminal.</td></tr>
+          <tr><td class="field-name">ReceiptLogo</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Base64-encoded receipt logo.</td></tr>
+          <tr><td class="field-name">DigitalSig</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Digital signature image data when applicable.</td></tr>
         </tbody>
       </table>
     </div>
@@ -3139,9 +3146,9 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "SessionId": "{{sessionId}}",
   "ResponseType": "transmitofflinetrans",
   "Response": {
-    "Success": "1",
-    "ResponseText": "Transmission Complete",
-    "TransmissionDate": "20241110",
+    "Success": true,
+    "ResponseText": "TRANSMISSION COMPLETE",
+    "TransmissionDate": "10112024",
     "TransmissionTime": "10:10:00"
   }
 }</code></pre></div>
@@ -3149,17 +3156,107 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "SessionId": "{{sessionId}}",
   "ResponseType": "transmitofflinetrans",
   "Response": {
-    "Success": "1",
+    "Success": true,
     "ResponseText": "No Offline Trans To Upload",
-    "TransmissionDate": "20241110",
+    "TransmissionDate": "10112024",
     "TransmissionTime": "10:10:00"
   }
 }</code></pre></div>
       </div>
     </div>
   </div>
-
-  <!-- ══════════════════ REMOTE KEY INJECTION ══════════════════ -->
+  <!--  QUERY STORE TRANSACTION  -->
+  <div class="section-container" id="querystoredtransaction">
+    <div class="middle-col">
+      <h2 class="section-title">Query Store Transaction</h2>
+      <div class="section-desc">
+        <p>Retrieves a previously stored transaction result from the terminal database. The stored record is located by <code>OrderID</code> in the request body — the order identifier sent on the original purchase or refund request.</p>
+        <p>On success, the response contains a full <code>Transaction</code> object — same field model as <a class="doc-table-ref" href="#transaction-response">Transaction Response</a>.</p>
+      </div>
+      <div class="table-label">Request Body Fields</div>
+      <table class="field-table">
+        <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>M/O</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="field-name">OrderID</td><td class="field-type">string(52)</td><td><span class="badge badge-m">M</span></td><td>Order identifier of the stored transaction to retrieve (from the original purchase/refund request).</td></tr>
+          <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format for returned receipt data. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
+          <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
+        </tbody>
+      </table>
+      <div class="table-label" style="margin-top:20px;">Response</div>
+      <p class="section-desc" style="margin-top:0;">Same envelope as a financial transaction — <code>Response.Transaction</code> uses the field model in <a class="doc-table-ref" href="#transaction-response">Transaction Response</a>. <code>ResponseType</code> is <code>"querystoredtransaction"</code>. If no matching record exists, the terminal returns an error response (HTTP non-2xx with <code>ErrMessage</code>, or a failed business outcome).</p>
+    </div>
+    <div class="right-col">
+      <div class="url-block"><div class="url-block-label">Endpoint</div><div class="endpoint-url"><span class="http-method">POST</span> https://<span class="url-var">{{pos-server}}</span>:<span class="url-var">{{pos-port}}</span>/v1/sessions/<span class="url-var">{{sessionId}}</span>/querystoredtransaction</div></div>
+      <div class="code-block-wrap"><div class="code-block-label">Request Example</div>
+        <pre><code class="language-json">{
+  "OrderID": "order-20260414-001",
+  "ReceiptType": 1,
+  "PlainTextCharPerLine": 32
+}</code></pre></div>
+      <div class="code-block-wrap code-single"><div class="code-block-label">Response Example</div>
+        <pre><code class="language-json">{
+  "SessionId": "{{sessionId}}",
+  "ResponseType": "querystoredtransaction",
+  "Response": {
+    "Transaction": {
+      "TxnType": "P",
+      "Success": "1",
+      "ResponseText": "APPROVED",
+      "lAmount": 1500,
+      "lszApprovalCode": "328408",
+      "lszSTAN": "000044",
+      "ReceiptType": 1
+    }
+  }
+}</code></pre></div>
+    </div>
+  </div>
+  <!--  DUMP LOGS  -->
+  <div class="section-container" id="dumplogs">
+    <div class="middle-col">
+      <h2 class="section-title">Dump Logs</h2>
+      <div class="section-desc">
+        <p>Dumps the payment app's log to a text file for debugging. The request uses POST and does not require a request body.</p>
+      </div>
+      <div class="table-label">Response Fields</div>
+      <table class="field-table">
+        <thead><tr><th>Field Name</th><th>Type (Max Length)</th><th>M/O</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request transaction.</td></tr>
+          <tr><td class="field-name">ResponseType</td><td class="field-type">string(23)</td><td><span class="badge badge-m">M</span></td><td>Always <code>"dumplogs"</code>.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether log dump succeeded (true) or failed (false).</td></tr>
+          <tr><td class="field-name">ResponseText</td><td class="field-type">string(30)</td><td><span class="badge badge-m">M</span></td><td>Response description.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="right-col">
+      <div class="url-block"><div class="url-block-label">Endpoint</div><div class="endpoint-url"><span class="http-method">POST</span> https://<span class="url-var">{{pos-server}}</span>:<span class="url-var">{{pos-port}}</span>/v1/sessions/<span class="url-var">{{sessionId}}</span>/dumplogs</div></div>
+      <div class="code-block-wrap"><div class="code-block-label">No request body required</div></div>
+      <div class="code-block-wrap">
+        <div class="code-tabs">
+          <div class="code-tab active" onclick="switchTab(this,'dump-resp')">Success</div>
+          <div class="code-tab" onclick="switchTab(this,'dump-resp')">Failed</div>
+        </div>
+        <div class="code-panel active" id="dump-resp-0"><pre><code class="language-json">{
+  "SessionId": "{{sessionId}}",
+  "ResponseType": "dumplogs",
+  "Response": {
+    "Success": true,
+    "ResponseText": "Logs Dumped Successfully"
+  }
+}</code></pre></div>
+        <div class="code-panel" id="dump-resp-1"><pre><code class="language-json">{
+  "SessionId": "{{sessionId}}",
+  "ResponseType": "dumplogs",
+  "Response": {
+    "Success": false,
+    "ResponseText": "Logs Dump Failed"
+  }
+}</code></pre></div>
+      </div>
+    </div>
+  </div>
+  <!--  REMOTE KEY INJECTION  -->
   <div class="section-container" id="remotekeyinjection">
     <div class="middle-col">
       <h2 class="section-title">Remote Key Injection</h2>
@@ -3180,7 +3277,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"remotekeyinjection"</code>.</td></tr>
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-m">M</span></td><td>Merchant identifier.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=success, <code>"0"</code>=failure.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the operation succeeded (true) or failed (false).</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Response description.</td></tr>
           <tr><td class="field-name">ResponseCode</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Result code. <code>0</code>=approved; non-zero=failed (for example <code>1</code> authentication failed).</td></tr>
         </tbody>
@@ -3222,20 +3319,19 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       </div>
     </div>
   </div>
-
-  <!-- ══════════════════ APPROVE SIGNATURE ══════════════════ -->
+  <!--  APPROVE SIGNATURE  -->
   <div class="section-container" id="approvesignature">
     <div class="middle-col">
       <h2 class="section-title">Approve Signature</h2>
       <div class="section-desc">
-        <p>This function enables customers to approve signature-required transactions through the client app, provided that <code>AsyncMode</code> is <code>"1"</code>. Call this endpoint when <code>querytransaction</code> returns <code>Status = 11</code> (<code>WaitingForSignatureConfirmationFromClient</code>) with a <code>DigitalSig</code> field — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</p>
-        <p><strong>Flow:</strong> POS submits transaction (AsyncMode=1) → polls querytransaction → when Status=11 and DigitalSig present, call approvesignature (same sessionId) with Approval=1 or 0 → continue polling until Status=1.</p>
+        <p>This function enables customers to approve signature-required transactions through the client app, provided that <code>AsyncMode</code> is enabled. Call this endpoint when <code>querytransaction</code> returns <code>Status = 11</code> (<code>WaitingForSignatureConfirmationFromClient</code>) with a <code>DigitalSig</code> field — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</p>
+        <p><strong>Flow:</strong> POS submits transaction (AsyncMode enabled) → polls querytransaction → when Status=11 and DigitalSig present, call approvesignature (same sessionId) with Approval approve/reject → continue polling until Status=1.</p>
       </div>
       <div class="table-label">Request Body Fields</div>
       <table class="field-table">
         <thead><tr><th>Property</th><th>Type</th><th>M/O</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td class="field-name">Approval</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=approve the signature, <code>"0"</code>=reject the signature.</td></tr>
+          <tr><td class="field-name">Approval</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>True = approve the signature; false = reject the signature.</td></tr>
         </tbody>
       </table>
       <div class="table-label">Response Fields</div>
@@ -3244,7 +3340,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td class="field-name">SessionId</td><td class="field-type">string(36)</td><td><span class="badge badge-m">M</span></td><td>SessionId of the request.</td></tr>
           <tr><td class="field-name">ResponseType</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Always <code>"approvesignature"</code>.</td></tr>
-          <tr><td class="field-name">Success</td><td class="field-type">string(1)</td><td><span class="badge badge-m">M</span></td><td><code>"1"</code>=updated, <code>"0"</code>=failed.</td></tr>
+          <tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>True = updated; false = failed.</td></tr>
           <tr><td class="field-name">ResponseText</td><td class="field-type">string(30)</td><td><span class="badge badge-m">M</span></td><td>Response description.</td></tr>
         </tbody>
       </table>
@@ -3280,7 +3376,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ DEVICE MODE ══════════════════ -->
+
+  <!--  DEVICE MODE  -->
   <div class="section-container overview-section" id="devicemode">
     <div class="middle-col">
       <h2 class="section-title">Device mode</h2>
@@ -3305,7 +3402,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ REFERENCE TABLE INDEX ══════════════════ -->
+  <!--  REFERENCE TABLE INDEX  -->
   <div class="section-container overview-section" id="ref-tables-index">
     <div class="middle-col">
       <h2 class="section-title">Reference Table Index</h2>
@@ -3324,7 +3421,6 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td><a class="doc-table-ref" href="#ref-req-01">REQ-01</a></td><td>Merchant field logic</td><td class="ref-loc"><code>Merchant</code> on transaction and other requests</td></tr>
           <tr><td><a class="doc-table-ref" href="#ref-req-02">REQ-02</a></td><td>ReceiptType field logic (request)</td><td class="ref-loc"><code>ReceiptType</code> request field</td></tr>
-          <tr><td><a class="doc-table-ref" href="#ref-req-03">REQ-03</a></td><td>Print Option</td><td class="ref-loc"><code>CustomerReceiptPrintOption</code>, <code>MerchantReceiptPrintOption</code></td></tr>
         </tbody>
       </table>
       <div class="table-label" style="margin-top:20px;">Transaction — response field logic</div>
@@ -3338,7 +3434,6 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <table class="field-table ref-table-index">
         <thead><tr><th>Section</th><th>Title</th><th>Used by</th></tr></thead>
         <tbody>
-          <tr><td><a class="doc-table-ref" href="#receipt-model">ReceiptModel</a></td><td>Structured receipt object fields</td><td class="ref-loc"><code>WithReceiptModel</code> on transaction, reprint, and Card Status Check requests</td></tr>
         </tbody>
       </table>
       <div class="table-label" style="margin-top:20px;">Transaction — field enums</div>
@@ -3362,7 +3457,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     </div>
   </div>
 
-  <!-- ══════════════════ CHANGELOG ══════════════════ -->
+  <!--  CHANGELOG  -->
   <div class="section-container overview-section" id="changelog">
     <div class="changelog-section">
       <h2 class="section-title">Changelog</h2>
@@ -3370,321 +3465,23 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
 
       <div class="timeline">
 
-        <!-- Offline Transmission -->
         <div class="timeline-item">
           <div class="timeline-dot latest"></div>
           <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.48</span>
-            <span class="timeline-date">2026/10/19</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <a class="doc-table-ref" href="#offlinetransmission">Offline Transmission</a> (<code>transmitofflinetrans</code>) to upload stored offline/EOV transactions</span>
-          </div>
-        </div>
-
-        <!-- ReceiptModel -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.46</span>
-            <span class="timeline-date">2026/07/08</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-                        <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>ENUM-04 entry modes through <code>EM_DIRECTPAY</code>; ENUM-06 language labels/<code>fi_FI</code>; ENUM-10 Mode strings; ENUM-12 Status 0/14–16; Transaction Response field/alignment fixes</span>
-<span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add request field <code>WithReceiptModel</code> on transaction, reprint, and Card Status Check</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add response object <code>ReceiptModel</code> with full field table under <a class="doc-table-ref" href="#transaction-response">Transaction Response</a></span>
-          </div>
-        </div>
-
-        <!-- szAID -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.45</span>
-            <span class="timeline-date">2026/07/01</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add field <code>szAID</code> to transaction response</span>
-          </div>
-        </div>
-
-        <!-- V27 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.45</span>
-            <span class="timeline-date">2026/04/10</span>
+            <span class="timeline-version">QA_1.3.28</span>
+            <span class="timeline-date">2026/07/14</span>
             <span class="timeline-author">by Nhung Tu</span>
           </div>
           <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add field IsPrintDisabled request for the API "settlement" (section 21)</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Adding request authorization flow (section 3)</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Adding more fields to transaction responses (section 34)</span>
-          </div>
-        </div>
-
-        <!-- V26 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.44</span>
-            <span class="timeline-date">2026/04/10</span>
-            <span class="timeline-author">by Nhung Tu</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add field 'CustomerReceiptPrintOption' and 'MerchantReceiptPrintOption' request and response for the API 'Transaction'</span>
-          </div>
-        </div>
-
-        <!-- V25 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.36</span>
-            <span class="timeline-date">2025/12/20</span>
-            <span class="timeline-author">by Kha Tran</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Update SessionID max length to 36</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Allow query stored transaction with sessionID</span>
-          </div>
-        </div>
-
-        <!-- V23b (QA_1.2.27.35) -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.35</span>
-            <span class="timeline-date">2025/11/25</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Modify the reprint receipt and reprint auth API requests to use "lszApprovalCode" and "lszSTAN" instead of "PID"</span>
-          </div>
-        </div>
-
-        <!-- V24 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.34</span>
-            <span class="timeline-date">2025/11/14</span>
-            <span class="timeline-author">by NhungTu</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add Optimize API response when manual logon required in section 32</span>
-          </div>
-        </div>
-
-        <!-- V23a (QA_1.2.27.23 Jul) -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.23</span>
-            <span class="timeline-date">2025/07/23</span>
-            <span class="timeline-author">by NhungTu</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add flow approval signature in section 30.5</span>
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Add and edit the order of table fields Table 28.2.1</span>
-          </div>
-        </div>
-
-        <!-- V22 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.23</span>
-            <span class="timeline-date">2025/06/25</span>
-            <span class="timeline-author">by NhungTu</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add an API to approve signature</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add the 'device-mode' parameter to the 'transaction' API</span>
-          </div>
-        </div>
-
-        <!-- V21 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.14</span>
-            <span class="timeline-date">2025/04/08</span>
-            <span class="timeline-author">by Thanh Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add field 'ReceiptType' request and response for 'Transaction', 'Settlement', 'Reprint', 'Card Status Check'</span>
-          </div>
-        </div>
-
-        <!-- V20 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.13</span>
-            <span class="timeline-date">2025/04/03</span>
-            <span class="timeline-author">by Thanh Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add field 'WithReceiptImageData' to Settlement Enquiry and Settlement CutOver request</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add 'ReceiptData' and 'ReceiptLogo' to Settlement response</span>
-          </div>
-        </div>
-
-        <!-- V19 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27.11</span>
-            <span class="timeline-date">2025/03/27</span>
-            <span class="timeline-author">by Thanh Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add detailed Merchant field logic</span>
-          </div>
-        </div>
-
-        <!-- V18 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.27</span>
-            <span class="timeline-date">2024/11/29</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add a function to bring the application to the foreground</span>
-          </div>
-        </div>
-
-        <!-- V17 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.26</span>
-            <span class="timeline-date">2024/11/22</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add fields 'Status' and 'StatusText' to financial transaction response in async mode</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add Merchant status on "merchantlist" API</span>
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Modify Query Transaction in Section 28</span>
-          </div>
-        </div>
-
-        <!-- V16 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.25</span>
-            <span class="timeline-date">2024/11/15</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add fields 'AsyncMode' and 'WithReceiptImageData' to the request</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add field 'DigitalSig' to the response for transaction type 'Transaction'</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add Transaction Status in Section 28</span>
-          </div>
-        </div>
-
-        <!-- V15 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.24</span>
-            <span class="timeline-date">2024/11/01</span>
-            <span class="timeline-author">by Nhung Tu &amp; Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add date format "DD/MM/YYYY" for Settlement Enquiry Request</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add Remote Key Injection in section 27</span>
-          </div>
-        </div>
-
-        <!-- V14 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.17</span>
-            <span class="timeline-date">2024/09/13</span>
-            <span class="timeline-author">by Nhung Tu</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add fields 'ReceiptData' and 'ReceiptLogo' to response for 'transaction', 'reprint', and 'querycard' types</span>
-          </div>
-        </div>
-
-        <!-- V13 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.7</span>
-            <span class="timeline-date">2024/06/05</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add field 'PID' to Reprint Receipt and Reprint Auth request and response</span>
-            <span class="cl-badge removed"><span class="cl-badge-type">REMOVED</span>Remove 'lszApprovalCode' and 'lszSTAN' from reprint requests</span>
-          </div>
-        </div>
-
-        <!-- V12 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">QA_1.2.0</span>
-            <span class="timeline-date">2024/04/13</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add more data for the response of transactions with type 'transaction'</span>
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Field "PID" changed to two fields "lszApprovalCode" and "lszSTAN" in request data</span>
-          </div>
-        </div>
-
-        <!-- V11 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">1.2.032916_QA</span>
-            <span class="timeline-date">2024/03/29</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add more data for the response of the search transaction</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add an API health check</span>
-          </div>
-        </div>
-
-        <!-- V10 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">10</span>
-            <span class="timeline-date">2024/03/18</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge removed"><span class="cl-badge-type">REMOVED</span>Remove Section 4 (From Same Device)</span>
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Update card type enum on API document in Table 6.4.2</span>
-          </div>
-        </div>
-
-        <!-- V08 -->
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-header">
-            <span class="timeline-version">08</span>
-            <span class="timeline-date">2024/01/10</span>
-            <span class="timeline-author">by Lien Le</span>
-          </div>
-          <div class="timeline-notes">
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Shorten unnecessary fields; note Mandatory and Optional fields</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add response tables and result illustrations for each transaction type</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add the cancel transaction functionality</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>API v1.2.28 developer doc — dual boolean encoding (TMS-controlled <code>"0"/"1"</code> or <code>true</code>/<code>false</code>)</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <code>getAllowedTransactions</code>, <code>apmtransaction</code> (8 APM <code>TxnType</code> values; dedicated request, shared transaction response)</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <code>IsPrintDisabled</code> on transaction / APM request; Offline Transmission, Query Store Transaction (<code>OrderID</code> body lookup), Dump Logs</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add server TLS validation handler guide</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Query Store Transaction — lookup by request-body <code>OrderID</code> (not URI <code>sessionId</code>); full request/response aligned to code</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Settlement — document <code>IsPrintDisabled</code>; card-status and search field tables aligned to code</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Reprint — request fields aligned to payment-app usage (<code>lszApprovalCode</code>, <code>lszSTAN</code>, <code>OriginalTxnRef</code>, <code>ReceiptType</code>, <code>IsPrintDisabled</code>)</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Card Status Check — remove print-option fields; add <code>Application</code>, <code>QueryCardType</code>, <code>PurchaseAnalysisData</code>, receipt/print controls from code</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">NOTE</span>Per-wallet APM sub-sections (CentraPay, DirectPay, Alipay, WeChat) deferred — covered under single <code>apmtransaction</code> section</span>
           </div>
         </div>
 
@@ -3696,30 +3493,6 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
 
 <script>
 hljs.highlightAll();
-
-// ── VERSION SWITCHER ──
-(function() {
-  const V13_ONLY = new Set([
-    'getallowedtransactions', 'apmtransaction',
-    'querystoredtransaction', 'dumplogs'
-  ]);
-  const V12_FALLBACK = 'overview-apirequests';
-
-  document.querySelectorAll('.version-switcher .version-pill').forEach(function(pill) {
-    pill.addEventListener('click', function(e) {
-      if (pill.classList.contains('active')) {
-        e.preventDefault();
-        return;
-      }
-      e.preventDefault();
-      var hash = location.hash.slice(1);
-      if (pill.dataset.version === '1.2.27' && hash && V13_ONLY.has(hash)) {
-        hash = V12_FALLBACK;
-      }
-      location.href = pill.getAttribute('href') + (hash ? '#' + hash : '');
-    });
-  });
-})();
 
 // ── SIDEBAR ACTIVE STATE ──
 const navItems = document.querySelectorAll('.nav-item[data-target]');
@@ -3789,15 +3562,10 @@ overlay.addEventListener('click', closeSidebar);
 
 // ── HASH ON LOAD ──
 if (location.hash) {
-  var hashId = location.hash.slice(1);
-  var v13Only = ['getallowedtransactions', 'apmtransaction', 'querystoredtransaction', 'dumplogs'];
-  if (hashId && !document.getElementById(hashId) && v13Only.indexOf(hashId) !== -1) {
-    hashId = 'overview-apirequests';
-    history.replaceState(null, '', '#' + hashId);
-  }
-  const el = document.getElementById(hashId);
+  const el = document.getElementById(location.hash.slice(1));
   if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 100);
 }
 </script>
 </body>
 </html>
+
