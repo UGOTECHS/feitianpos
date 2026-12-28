@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POS Integration API v1.3.28 — Feitian Payment Terminal</title>
+<title>POS Integration API v1.3.29 — Feitian Payment Terminal</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
@@ -498,7 +498,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <span class="sh-subtitle">Feitian</span>
       </div>
     </div>
-    <span class="sh-firmware">QA_1.3.28</span>
+    <span class="sh-firmware">QA_1.3.29</span>
   </div>
 
   <div class="nav-group">
@@ -598,9 +598,9 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <div class="hero-eyebrow">REST API Specification</div>
         <h1>POS Integration API</h1>
         <div class="hero-meta">
-          <span class="hero-badge">API v1.3.28</span>
+          <span class="hero-badge">API v1.3.29</span>
           <span class="hero-badge">Feitian</span>
-          <span class="hero-badge">QA_1.3.28</span>
+          <span class="hero-badge">QA_1.3.29</span>
         </div>
         <p class="hero-desc">REST API specification for integrating a third-party POS system with a Feitian payment terminal over a local network. Covers all transaction types, receipt options, async mode, and signature approval flow.</p>
       </div>
@@ -1076,7 +1076,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <li><strong>String mode</strong> (<code>BoolType</code> = <code>STRING</code>) — <code>"1"</code> / <code>"0"</code> (yes/no, enabled/disabled, approved/declined)</li>
           <li><strong>JSON boolean mode</strong> (<code>BoolType</code> = <code>BOOLEAN</code>) — <code>true</code> / <code>false</code></li>
         </ul>
-        <p style="margin-top:8px;">Integrators must use the encoding that matches the terminal's TMS setting. Do not mix formats in a single request. Applies to <code>Success</code>, <code>AsyncMode</code>, <code>WithReceiptImageData</code>, <code>DisablePrinting</code> (transaction, APM, reprint, card status, settlement, offline transmission), transaction flag fields (<code>fAuthorized</code>, <code>fVoided</code>, etc.), and other boolean switches documented on each endpoint.</p>
+        <p style="margin-top:8px;">Integrators must use the encoding that matches the terminal's TMS setting. Do not mix formats in a single request. Applies to <code>Success</code>, <code>AsyncMode</code>, <code>WithReceiptImageData</code>, <code>WithReceiptModel</code>, <code>IsPrintDisabled</code> (transaction, APM, reprint, card status, settlement, offline transmission), transaction flag fields (<code>fAuthorized</code>, <code>fVoided</code>, etc.), and other boolean switches documented on each endpoint.</p>
       </div>
       <div class="doc-figure-wrap">
         <figure class="doc-figure">
@@ -1338,7 +1338,10 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">AmtTip</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>AmtTip of the sale in cents.</td></tr>
           <tr><td class="field-name">AsyncMode</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Default disabled. Set enabled for async mode — see <a class="doc-table-ref" href="#overview-syncasync">Sync vs Async</a>.</td></tr>
           <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, response includes <code>ReceiptData</code> and <code>DigitalSig</code> in base64 format.</td></tr>
-          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing for this transaction.</td></tr>
+          <tr><td class="field-name">WithReceiptModel</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, the response includes the <code>ReceiptModel</code> object. See <a class="doc-table-ref" href="#ref-res-02">Table RES-02</a>.</td></tr>
+          <tr><td class="field-name">IsPrintDisabled</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing for this transaction.</td></tr>
+          <tr><td class="field-name">CustomerReceiptPrintOption</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Print behaviour of the customer receipt for this transaction. See <a class="doc-table-ref" href="#ref-req-03">Table REQ-03</a>.</td></tr>
+          <tr><td class="field-name">MerchantReceiptPrintOption</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Print behaviour of the merchant receipt for this transaction. See <a class="doc-table-ref" href="#ref-req-03">Table REQ-03</a>.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Defines the receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
           <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
         </tbody>
@@ -1376,6 +1379,20 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           </tbody>
         </table>
       </div>
+      <div id="ref-req-03" class="ref-table-anchor" style="margin-top:20px;">
+        <div class="table-label">Table REQ-03 — Receipt print option values (request)</div>
+        <p class="ref-table-caption">Used by <code>CustomerReceiptPrintOption</code> and <code>MerchantReceiptPrintOption</code>. When <code>IsPrintDisabled</code> is enabled, no receipt is printed and both options are ignored.</p>
+        <table class="field-table">
+          <thead><tr><th>Value</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>Not set</td><td>Uses the merchant setup on the terminal.</td></tr>
+            <tr><td>1</td><td>Do not print.</td></tr>
+            <tr><td>2</td><td>Print automatically.</td></tr>
+            <tr><td>3</td><td>Prompt before printing.</td></tr>
+            <tr><td>Others</td><td>Treated as 'Not Set' value.</td></tr>
+          </tbody>
+        </table>
+      </div>
       <h3 class="subsection-title" id="transaction-response" style="margin-top:28px;">Transaction Response</h3>
       <p class="section-desc">Below is a list of fields in the transaction response. Single-transaction responses use <code>Response.Transaction</code>; list responses (e.g. Search Transaction) use <code>Response.Transactions</code> array. Fields labeled <code>M</code> appear whether the transaction is approved or declined. <strong>The response structure is identical for all transaction types.</strong></p>
       <table class="field-table">
@@ -1403,7 +1420,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">lAuthorizedTotal</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>The total approved amount of the transaction.</td></tr>
           <tr><td class="field-name">lDonationAmount</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>The total approved donation amount.</td></tr>
           <tr><td class="field-name">iEntryMode</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>Entry mode. See <a class="doc-table-ref" href="#ref-enum-04">Table ENUM-04</a>.</td></tr>
-          <tr><td class="field-name">iCardType</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>Type of card. See <a class="doc-table-ref" href="#ref-enum-03">Table ENUM-03</a>.</td></tr>
+          <tr><td class="field-name">iCardType</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>Type of card. Always returned, including when the value is <code>0</code>. See <a class="doc-table-ref" href="#ref-enum-03">Table ENUM-03</a>.</td></tr>
           <tr><td class="field-name">iCurrencyCode</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The currency code.</td></tr>
           <tr><td class="field-name">fsModify</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The current status of the payment record. See <a class="doc-table-ref" href="#ref-enum-01">Table ENUM-01</a>.</td></tr>
           <tr><td class="field-name">iPaymentType</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The Payment Type. See <a class="doc-table-ref" href="#ref-enum-05">Table ENUM-05</a>.</td></tr>
@@ -1423,6 +1440,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">fCanPreAuthComplete</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can preauth complete.</td></tr>
           <tr><td class="field-name">fCanVoidPreAuthComplete</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction can void preauth complete.</td></tr>
           <tr><td class="field-name">fCanGoOffline</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>If the transaction allows for offline stored and forward.</td></tr>
+          <tr><td class="field-name">fOffline</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the transaction is an offline transaction.</td></tr>
           <tr><td class="field-name">lszCustomerReference</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Customer reference number from the payment record.</td></tr>
           <tr><td class="field-name">lszReferenceNumberKey</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Reference number search key.</td></tr>
           <tr><td class="field-name">lszApprovalCodeKey</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Approval code search key.</td></tr>
@@ -1430,7 +1448,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">Date</td><td class="field-type">string(8)</td><td><span class="badge badge-o">O</span></td><td>The Date is used for searching. Formatted as <code>YYYYMMDD</code>.</td></tr>
           <tr><td class="field-name">Time</td><td class="field-type">string(10)</td><td><span class="badge badge-o">O</span></td><td>The Time is used for searching. Formatted as <code>hh:mm:ss</code>.</td></tr>
           <tr><td class="field-name">AuthorizationExpiryDate</td><td class="field-type">string(8)</td><td><span class="badge badge-o">O</span></td><td>Authorization expiry date. Formatted as <code>YYYYMMDD</code>.</td></tr>
-          <tr><td class="field-name">szAuthorizationResponseCode</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>The approval response code of the transaction.</td></tr>
+          <tr><td class="field-name">szAuthorizationResponseCode</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>The approval response code of the transaction. Returns <code>"N/A"</code> when there is no response code.</td></tr>
           <tr><td class="field-name">lszApprovalCode</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>The approval code of the transaction.</td></tr>
           <tr><td class="field-name">szReferenceNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Reference number (RRN) from the host.</td></tr>
           <tr><td class="field-name">szTransactionId</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Transaction identifier from the host.</td></tr>
@@ -1448,9 +1466,22 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">byPinStatus</td><td class="field-type">byte</td><td><span class="badge badge-m">M</span></td><td>Pin Status. See <a class="doc-table-ref" href="#ref-enum-09">Table ENUM-09</a>.</td></tr>
           <tr><td class="field-name">iNoCVVOption</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The reason of the no CVV.</td></tr>
           <tr><td class="field-name">byCDCVM</td><td class="field-type">byte</td><td><span class="badge badge-m">M</span></td><td>The cvm value of card.</td></tr>
-          <tr><td class="field-name">iAccountType</td><td class="field-type">uint</td><td><span class="badge badge-m">M</span></td><td>The account type of transaction. See <a class="doc-table-ref" href="#ref-enum-02">Table ENUM-02</a>.</td></tr>
+          <tr><td class="field-name">iAccountType</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>The account type of transaction; <code>-1</code> when the account type is unknown. See <a class="doc-table-ref" href="#ref-enum-02">Table ENUM-02</a>.</td></tr>
+          <tr><td class="field-name">iAccountTypeCode</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Account type code of the transaction. See <a class="doc-table-ref" href="#ref-enum-13">Table ENUM-13</a>.</td></tr>
           <tr><td class="field-name">lszEndCardNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>The last four digits of the card number used to perform this transaction.</td></tr>
           <tr><td class="field-name">szMaskedCardNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>The card number has been masked.</td></tr>
+          <tr><td class="field-name">wszMerchantIDNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Merchant ID. Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">wszTerminalIDNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Terminal ID. Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">szCardType</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Card type text. Only returned in card transaction responses, when it has a value.</td></tr>
+          <tr><td class="field-name">szAID</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV application identifier (AID). Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">szRID</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>RID part of the AID (first 10 hexadecimal characters). Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">szPIX</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>PIX part of the AID (up to 7 characters after the RID). Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">szTVR</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV Terminal Verification Results. Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">szTSI</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV Transaction Status Information. Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">szATC</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV Application Transaction Counter. Only returned when it has a value.</td></tr>
+          <tr><td class="field-name">szARQC</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV cryptogram, when it is an ARQC. At most one of <code>szARQC</code>, <code>szTC</code> and <code>szAAC</code> is returned.</td></tr>
+          <tr><td class="field-name">szTC</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV cryptogram, when it is a TC.</td></tr>
+          <tr><td class="field-name">szAAC</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV cryptogram, when it is an AAC.</td></tr>
           <tr><td class="field-name">lServiceFees</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>The surcharge fee for the transaction. Only shown when it has a value.</td></tr>
           <tr><td class="field-name">lFee</td><td class="field-type">long</td><td><span class="badge badge-o">O</span></td><td>The fee for the transaction. Only shown when it has a value.</td></tr>
           <tr><td class="field-name">PID</td><td class="field-type">uint</td><td><span class="badge badge-o">O</span></td><td>ID of payment.</td></tr>
@@ -1458,6 +1489,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the receipt data of the transaction.</td></tr>
           <tr><td class="field-name">ReceiptLogo</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the logo to be printed on the receipt.</td></tr>
           <tr><td class="field-name">DigitalSig</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the digital signature data to be printed on the receipt.</td></tr>
+          <tr><td class="field-name">ReceiptModel</td><td class="field-type">object</td><td><span class="badge badge-o">O</span></td><td>Receipt content as separate fields. Only returned when <code>WithReceiptModel</code> is enabled and receipt content is available. See <a class="doc-table-ref" href="#ref-res-02">Table RES-02</a>.</td></tr>
         </tbody>
       </table>
 
@@ -1474,8 +1506,62 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           </tbody>
         </table>
       </div>
+      <div id="ref-res-02" class="ref-table-anchor" style="margin-top:20px;">
+        <div class="table-label">Table RES-02 — ReceiptModel object fields (response)</div>
+        <p class="ref-table-caption">Returned in transaction, <a class="doc-table-ref" href="#reprint-response">Reprint</a>, <a class="doc-table-ref" href="#cardstatus">Card Status Check</a> and <a class="doc-table-ref" href="#querytransaction">Query Transaction</a> responses when <code>WithReceiptModel</code> is enabled in the request. Not returned by a successful <code>apmtransaction</code> response, Search Transaction or Query Store Transaction.</p>
+        <p class="ref-table-caption">String fields (<code>O</code>) are only returned when they have a value. Number fields and <code>Approved</code> (<code>M</code>) are always returned inside the object.</p>
+        <table class="field-table">
+          <thead><tr><th>Property</th><th>Type</th><th>M/O</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">HeaderLine1 … HeaderLine6</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Receipt header lines.</td></tr>
+            <tr><td class="field-name">TerminalId</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Terminal ID.</td></tr>
+            <tr><td class="field-name">MerchantId</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Merchant ID.</td></tr>
+            <tr><td class="field-name">DateTime</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Transaction date and time as printed on the receipt.</td></tr>
+            <tr><td class="field-name">STANNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>System trace audit number.</td></tr>
+            <tr><td class="field-name">AccountType</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Account type text.</td></tr>
+            <tr><td class="field-name">CardType</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Card type text.</td></tr>
+            <tr><td class="field-name">MaskedPan</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Masked card number.</td></tr>
+            <tr><td class="field-name">ApplicationName</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV application name.</td></tr>
+            <tr><td class="field-name">EntryMode</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Card entry mode.</td></tr>
+            <tr><td class="field-name">ReferenceType</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Type of the reference number.</td></tr>
+            <tr><td class="field-name">Expiry</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Card expiry.</td></tr>
+            <tr><td class="field-name">AuthCode</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Authorization code.</td></tr>
+            <tr><td class="field-name">ReferenceNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Reference number.</td></tr>
+            <tr><td class="field-name">Rid</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>RID part of the AID.</td></tr>
+            <tr><td class="field-name">Pix</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>PIX part of the AID.</td></tr>
+            <tr><td class="field-name">CryptogramType</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Type of the EMV cryptogram.</td></tr>
+            <tr><td class="field-name">Cryptogram</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>EMV cryptogram.</td></tr>
+            <tr><td class="field-name">Tvr</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Terminal Verification Results.</td></tr>
+            <tr><td class="field-name">Atc</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Application Transaction Counter.</td></tr>
+            <tr><td class="field-name">Tsi</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Transaction Status Information.</td></tr>
+            <tr><td class="field-name">Amount</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Transaction amount.</td></tr>
+            <tr><td class="field-name">CashOut</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Cash out amount.</td></tr>
+            <tr><td class="field-name">CashOutFee</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Cash out fee.</td></tr>
+            <tr><td class="field-name">ServiceFee</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Service fee.</td></tr>
+            <tr><td class="field-name">Surcharge</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Surcharge amount.</td></tr>
+            <tr><td class="field-name">Tip</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Tip amount.</td></tr>
+            <tr><td class="field-name">Donation</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Donation amount.</td></tr>
+            <tr><td class="field-name">Subtotal</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Subtotal.</td></tr>
+            <tr><td class="field-name">Total</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Total amount.</td></tr>
+            <tr><td class="field-name">CurrencyCode</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Currency code of the transaction.</td></tr>
+            <tr><td class="field-name">DccExchangeRate</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>DCC exchange rate.</td></tr>
+            <tr><td class="field-name">DccConversionFee</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>DCC conversion fee.</td></tr>
+            <tr><td class="field-name">DccCardCurrencyTotal</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Total in the card currency (DCC).</td></tr>
+            <tr><td class="field-name">DccCardCurrencyCode</td><td class="field-type">long</td><td><span class="badge badge-m">M</span></td><td>Card currency code (DCC).</td></tr>
+            <tr><td class="field-name">GiftCardBrand</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Gift card brand.</td></tr>
+            <tr><td class="field-name">GiftCardNumber</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Gift card number.</td></tr>
+            <tr><td class="field-name">ResultLine1, ResultLine2</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Transaction result lines.</td></tr>
+            <tr><td class="field-name">ResponseCode</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Response code.</td></tr>
+            <tr><td class="field-name">CardHolderName</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Cardholder name.</td></tr>
+            <tr><td class="field-name">DccMessage</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>DCC message.</td></tr>
+            <tr><td class="field-name">CopyType</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Receipt copy type.</td></tr>
+            <tr><td class="field-name">FooterLine1 … FooterLine6</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Receipt footer lines.</td></tr>
+            <tr><td class="field-name">Approved</td><td class="field-type">bool</td><td><span class="badge badge-m">M</span></td><td>Whether the transaction is approved.</td></tr>
+          </tbody>
+        </table>
+      </div>
       <h3 class="subsection-title" id="transaction-field-enums" style="margin-top:28px;">Reference — Field Enums</h3>
-      <p class="section-desc">Enum value tables for transaction response fields. Each table is linked from the matching row in <a class="doc-table-ref" href="#transaction-response">Transaction Response</a>. Jump: <a class="doc-table-ref" href="#ref-enum-01">ENUM-01</a> · <a class="doc-table-ref" href="#ref-enum-02">ENUM-02</a> · <a class="doc-table-ref" href="#ref-enum-03">ENUM-03</a> · <a class="doc-table-ref" href="#ref-enum-04">ENUM-04</a> · <a class="doc-table-ref" href="#ref-enum-05">ENUM-05</a> · <a class="doc-table-ref" href="#ref-enum-06">ENUM-06</a> · <a class="doc-table-ref" href="#ref-enum-07">ENUM-07</a> · <a class="doc-table-ref" href="#ref-enum-08">ENUM-08</a> · <a class="doc-table-ref" href="#ref-enum-09">ENUM-09</a></p>
+      <p class="section-desc">Enum value tables for transaction response fields. Each table is linked from the matching row in <a class="doc-table-ref" href="#transaction-response">Transaction Response</a>. Jump: <a class="doc-table-ref" href="#ref-enum-01">ENUM-01</a> · <a class="doc-table-ref" href="#ref-enum-02">ENUM-02</a> · <a class="doc-table-ref" href="#ref-enum-03">ENUM-03</a> · <a class="doc-table-ref" href="#ref-enum-04">ENUM-04</a> · <a class="doc-table-ref" href="#ref-enum-05">ENUM-05</a> · <a class="doc-table-ref" href="#ref-enum-06">ENUM-06</a> · <a class="doc-table-ref" href="#ref-enum-07">ENUM-07</a> · <a class="doc-table-ref" href="#ref-enum-08">ENUM-08</a> · <a class="doc-table-ref" href="#ref-enum-09">ENUM-09</a> · <a class="doc-table-ref" href="#ref-enum-13">ENUM-13</a></p>
       <div id="ref-enum-01" class="ref-table-anchor">
         <div class="table-label">Table ENUM-01 — <code>fsModify</code> field values</div>
         <table class="field-table"><thead><tr><th>Value of "fsModify" field</th></tr></thead><tbody>
@@ -1496,6 +1582,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <div id="ref-enum-02" class="ref-table-anchor" style="margin-top:20px;">
         <div class="table-label">Table ENUM-02 — <code>iAccountType</code> field values</div>
         <table class="field-table"><thead><tr><th>Value of "AccountType" field</th></tr></thead><tbody>
+            <tr><td class="field-name">Unknown = -1</td></tr>
             <tr><td class="field-name">ACCOUNT_TYPE_SAVINGS = 0</td></tr>
             <tr><td class="field-name">ACCOUNT_TYPE_CHEQUE = 1</td></tr>
             <tr><td class="field-name">ACCOUNT_TYPE_CREDIT = 2</td></tr>
@@ -1711,6 +1798,14 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">PIN_PROMPTED_AND_BYPASSED = 4</td></tr>
         </tbody></table>
       </div>
+      <div id="ref-enum-13" class="ref-table-anchor" style="margin-top:20px;">
+        <div class="table-label">Table ENUM-13 — <code>iAccountTypeCode</code> field values</div>
+        <table class="field-table"><thead><tr><th>Value</th><th>Account type</th></tr></thead><tbody>
+            <tr><td class="field-name">0</td><td>Unknown</td></tr>
+            <tr><td class="field-name">16</td><td>Savings</td></tr>
+            <tr><td class="field-name">32</td><td>Cheque</td></tr>
+            <tr><td class="field-name">48</td><td>Credit</td></tr>
+        </tbody></table></div>
     </div><!-- end txn-col-docs -->
     <div class="txn-col-examples">
       <div class="url-block">
@@ -1728,6 +1823,9 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "TxnRef": "12345567890",
   "AsyncMode": "0",
   "WithReceiptImageData": "1",
+  "WithReceiptModel": "1",
+  "CustomerReceiptPrintOption": 3,
+  "MerchantReceiptPrintOption": 1,
   "ReceiptType": 1
 }</code></pre>
       </div>
@@ -1753,6 +1851,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       "iEntryMode": 7,
       "iCardType": 69,
       "iAccountType": 2,
+      "iAccountTypeCode": 48,
+      "fOffline": "0",
       "szAuthorizationResponseCode": "00",
       "lszApprovalCode": "327710",
       "lszSTAN": "000018",
@@ -1761,7 +1861,26 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       "PID": 8,
       "Date": "20240404",
       "Time": "15:14:02",
-      "ReceiptType": 1
+      "ReceiptType": 1,
+      "ReceiptModel": {
+        "HeaderLine1": "DEMO STORE",
+        "MaskedPan": "**** ***** **** 2955",
+        "AuthCode": "327710",
+        "Amount": 100,
+        "CashOut": 0,
+        "CashOutFee": 0,
+        "ServiceFee": 0,
+        "Surcharge": 0,
+        "Tip": 0,
+        "Donation": 0,
+        "Subtotal": 100,
+        "Total": 100,
+        "CurrencyCode": 554,
+        "DccCardCurrencyTotal": 0,
+        "DccCardCurrencyCode": 0,
+        "ResponseCode": "00",
+        "Approved": "1"
+      }
     }
   }
 }</code></pre></div>
@@ -2425,7 +2544,10 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">OrderID</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Order identifier for stored-transaction lookup via <a class="doc-table-ref" href="#querystoredtransaction">Query Store Transaction</a>.</td></tr>
           <tr><td class="field-name">AsyncMode</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Default disabled. Enable async mode — see <a class="doc-table-ref" href="#overview-syncasync">Sync vs Async</a>.</td></tr>
           <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, response includes <code>ReceiptData</code> and <code>DigitalSig</code>.</td></tr>
-          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing for this transaction.</td></tr>
+          <tr><td class="field-name">WithReceiptModel</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, the <code>ReceiptModel</code> object is requested for this transaction. A successful <code>apmtransaction</code> response does not include it. See <a class="doc-table-ref" href="#ref-res-02">Table RES-02</a>.</td></tr>
+          <tr><td class="field-name">IsPrintDisabled</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing for this transaction.</td></tr>
+          <tr><td class="field-name">CustomerReceiptPrintOption</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Print behaviour of the customer receipt for this transaction. See <a class="doc-table-ref" href="#ref-req-03">Table REQ-03</a>.</td></tr>
+          <tr><td class="field-name">MerchantReceiptPrintOption</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Print behaviour of the merchant receipt for this transaction. See <a class="doc-table-ref" href="#ref-req-03">Table REQ-03</a>.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
           <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
         </tbody>
@@ -2513,7 +2635,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">lszSTAN</td><td class="field-type">string</td><td><span class="badge badge-c">C</span></td><td>STAN of the transaction to reprint. Pair with <code>lszApprovalCode</code> when reprinting a specific record.</td></tr>
           <tr><td class="field-name">OriginalTxnRef</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Customer/reference number carried on the reprint.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
-          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable physical receipt printing.</td></tr>
+          <tr><td class="field-name">WithReceiptModel</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, the response includes the <code>ReceiptModel</code> object. See <a class="doc-table-ref" href="#ref-res-02">Table RES-02</a>.</td></tr>
+          <tr><td class="field-name">IsPrintDisabled</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable physical receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="info-card" style="margin-top:14px;">
@@ -2535,6 +2658,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">ResponseText</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Response description (e.g. <code>"Reprinted Successfully"</code>).</td></tr>
           <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Receipt content.</td></tr>
           <tr><td class="field-name">ReceiptLogo</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Base64-encoded receipt logo.</td></tr>
+          <tr><td class="field-name">ReceiptModel</td><td class="field-type">object</td><td><span class="badge badge-o">O</span></td><td>Receipt content as separate fields. Only returned when <code>WithReceiptModel</code> is enabled and receipt content is available. See <a class="doc-table-ref" href="#ref-res-02">Table RES-02</a>.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Receipt format returned. See <a class="doc-table-ref" href="#ref-res-01">Table RES-01</a>.</td></tr>
         </tbody>
       </table>
@@ -2633,7 +2757,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-o">O</span></td><td>Specify the merchant to execute the transaction. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
           <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, response includes <code>ReceiptData</code> and <code>ReceiptLogo</code>.</td></tr>
-          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
+          <tr><td class="field-name">WithReceiptModel</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, the response includes the <code>ReceiptModel</code> object. See <a class="doc-table-ref" href="#ref-res-02">Table RES-02</a>.</td></tr>
+          <tr><td class="field-name">IsPrintDisabled</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="table-label">Response Fields</div>
@@ -2652,6 +2777,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">EntryMode</td><td class="field-type">uint</td><td><span class="badge badge-o">O</span></td><td>Entry mode. See <a class="doc-table-ref" href="#ref-enum-04">Table ENUM-04</a>.</td></tr>
           <tr><td class="field-name">ReceiptData</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the receipt data of the transaction.</td></tr>
           <tr><td class="field-name">ReceiptLogo</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Contains the logo to be printed on the receipt.</td></tr>
+          <tr><td class="field-name">ReceiptModel</td><td class="field-type">object</td><td><span class="badge badge-o">O</span></td><td>Receipt content as separate fields. Only returned when <code>WithReceiptModel</code> is enabled and receipt content is available. See <a class="doc-table-ref" href="#ref-res-02">Table RES-02</a>.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Receipt format returned. See <a class="doc-table-ref" href="#ref-res-01">Table RES-01</a>.</td></tr>
         </tbody>
       </table>
@@ -2726,7 +2852,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">WithReceiptImageData</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, include <code>ReceiptData</code> and <code>ReceiptLogo</code> in the response.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
           <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
-          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
+          <tr><td class="field-name">IsPrintDisabled</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="table-label" id="settlement-response">Settlement response fields (shared)</div>
@@ -2752,7 +2878,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
   "Merchant": "01",
   "SettlementType": "E",
   "SettlementDate": "21/05/2026",
-  "DisablePrinting": false,
+  "IsPrintDisabled": false,
   "WithReceiptImageData": true,
   "ReceiptType": 1
 }</code></pre></div>
@@ -2800,7 +2926,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <pre><code class="language-json">{
   "Merchant": "01",
   "SettlementType": "C",
-  "DisablePrinting": false,
+  "IsPrintDisabled": false,
   "WithReceiptImageData": true,
   "ReceiptType": 1
 }</code></pre></div>
@@ -3039,6 +3165,14 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <div class="section-desc">
         <p>Polls the current status of a transaction initiated in async mode. The <code>sessionId</code> in the URL must match the original transaction's <code>sessionId</code>.</p>
         <p>When <code>Status = 11</code> (<code>WaitingForSignatureConfirmationFromClient</code>) and <code>DigitalSig</code> is present in the response, call <strong>Approve Signature</strong> with the same <code>sessionId</code> — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</p>
+        <div class="info-card" style="margin-top:14px;">
+          <h4>Transaction object by status</h4>
+          <ul>
+            <li><strong>Status 10, 11, 12 (signature stages):</strong> <code>Transaction</code> carries <code>ReceiptData</code>, <code>ReceiptLogo</code> and <code>DigitalSig</code> when available, and <code>ReceiptModel</code> when the original request enabled <code>WithReceiptModel</code>. Do not read it as approved or declined: keep polling until <code>Status = 1</code>.</li>
+            <li><strong>Status 1 (completed):</strong> <code>Transaction</code> carries the final result.</li>
+            <li><strong>Earlier <code>sessionId</code>:</strong> the stored result of that session is returned, with the receipt in the <code>ReceiptType</code> stored for it, <code>DigitalSig</code> when available, and <code>ReceiptModel</code> when the original request enabled <code>WithReceiptModel</code>. In this case <code>szReferenceNumber</code> carries the customer reference.</li>
+          </ul>
+        </div>
       </div>
       <div class="table-label">Response Fields</div>
       <table class="field-table">
@@ -3049,8 +3183,8 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">Status</td><td class="field-type">int</td><td><span class="badge badge-m">M</span></td><td>Transaction status code. Possible values are listed in <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
           <tr><td class="field-name">StatusText</td><td class="field-type">string</td><td><span class="badge badge-m">M</span></td><td>Text of status of transaction. See <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
           <tr><td class="field-name">IsCancelable</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>Whether the current async flow can be canceled at this stage.</td></tr>
-          <tr><td class="field-name">PrinterStatus</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Printer state text returned by the terminal when available (for example out-of-paper / ready).</td></tr>
-          <tr><td class="field-name">Transaction</td><td class="field-type">object</td><td><span class="badge badge-m">M</span></td><td>Includes the response transactions corresponding to the FuncType on the terminal. This field has a value only when the status of the transaction equals <code>1</code> (<code>TransactionCompleted</code>) — see <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
+          <tr><td class="field-name">PrinterStatus</td><td class="field-type">string</td><td><span class="badge badge-o">O</span></td><td>Printer state text returned by the terminal (for example out-of-paper). Empty when the printer has no error.</td></tr>
+          <tr><td class="field-name">Transaction</td><td class="field-type">object</td><td><span class="badge badge-m">M</span></td><td>Includes the response transactions corresponding to the FuncType on the terminal. It holds the final result only when <code>Status</code> equals <code>1</code> (<code>TransactionCompleted</code>). It is also returned during <code>Status</code> <code>10</code>, <code>11</code> and <code>12</code> with receipt and signature data; at these stages it is not the final result. See <a class="doc-table-ref" href="#ref-enum-12">Table ENUM-12</a>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -3064,6 +3198,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <div class="code-tabs">
           <div class="code-tab active" onclick="switchTab(this,'query-resp')">Completed</div>
           <div class="code-tab" onclick="switchTab(this,'query-resp')">In Progress</div>
+          <div class="code-tab" onclick="switchTab(this,'query-resp')">Waiting for Signature</div>
         </div>
         <div class="code-panel active" id="query-resp-0"><pre><code class="language-json">{
   "SessionId": "{{sessionId}}",
@@ -3072,7 +3207,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     "Status": 1,
     "StatusText": "Transaction completed",
     "IsCancelable": false,
-    "PrinterStatus": "Printer Ready",
+    "PrinterStatus": "",
     "Transaction": {
       "TxnType": "P",
       "Success": "1",
@@ -3095,6 +3230,21 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
     "Transaction": null
   }
 }</code></pre></div>
+        <div class="code-panel" id="query-resp-2"><pre><code class="language-json">{
+  "SessionId": "{{sessionId}}",
+  "ResponseType": "querytransaction",
+  "Response": {
+    "Status": 11,
+    "StatusText": "Waiting For Signature Confirmation From Client",
+    "PrinterStatus": "",
+    "Transaction": {
+      "ReceiptData": "...",
+      "ReceiptLogo": "...",
+      "DigitalSig": "...",
+      "ReceiptType": 1
+    }
+  }
+}</code></pre></div>
       </div>
     </div>
   </div>
@@ -3112,7 +3262,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td class="field-name">Merchant</td><td class="field-type">string(2)</td><td><span class="badge badge-m">M</span></td><td>Specify the merchant to execute the transmission. See <a class="doc-table-ref" href="#ref-req-01">Table REQ-01</a>.</td></tr>
           <tr><td class="field-name">ReceiptType</td><td class="field-type">int</td><td><span class="badge badge-o">O</span></td><td>Receipt format for any receipt data returned. See <a class="doc-table-ref" href="#ref-req-02">Table REQ-02</a>.</td></tr>
           <tr><td class="field-name">PlainTextCharPerLine</td><td class="field-type">short</td><td><span class="badge badge-o">O</span></td><td>Plain-text receipt width when <code>ReceiptType</code> is plain text.</td></tr>
-          <tr><td class="field-name">DisablePrinting</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
+          <tr><td class="field-name">IsPrintDisabled</td><td class="field-type">bool</td><td><span class="badge badge-o">O</span></td><td>If enabled, disable receipt printing.</td></tr>
         </tbody>
       </table>
       <div class="table-label">Response Fields</div>
@@ -3393,6 +3543,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       </table>
       <div class="section-desc" style="margin-top:14px;">
         <p>The <code>device-mode</code> query parameter is optional and applies to all API endpoints that end with <code>/transaction</code>. If you don't include it in the request URL, the system assumes <code>device-mode=off</code> by default, meaning the client and the device are running on separate devices.</p>
+        <p style="margin-top:8px;"><strong>Same-device only:</strong> the TMS setting <code>PosIntegrationSetup.PosSameDeviceOnly</code> (default <code>false</code>) limits the POS server to the terminal itself. When it is enabled, the server listens on <code>127.0.0.1</code> only and a POS app on another device cannot connect.</p>
       </div>
       <div class="table-label" style="margin-top:20px;">Device-mode api request</div>
       <p class="section-desc" style="margin-top:0;">Devices-mode request looks like this.</p>
@@ -3421,6 +3572,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
         <tbody>
           <tr><td><a class="doc-table-ref" href="#ref-req-01">REQ-01</a></td><td>Merchant field logic</td><td class="ref-loc"><code>Merchant</code> on transaction and other requests</td></tr>
           <tr><td><a class="doc-table-ref" href="#ref-req-02">REQ-02</a></td><td>ReceiptType field logic (request)</td><td class="ref-loc"><code>ReceiptType</code> request field</td></tr>
+          <tr><td><a class="doc-table-ref" href="#ref-req-03">REQ-03</a></td><td>Receipt print option values (request)</td><td class="ref-loc"><code>CustomerReceiptPrintOption</code>, <code>MerchantReceiptPrintOption</code></td></tr>
         </tbody>
       </table>
       <div class="table-label" style="margin-top:20px;">Transaction — response field logic</div>
@@ -3434,6 +3586,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
       <table class="field-table ref-table-index">
         <thead><tr><th>Section</th><th>Title</th><th>Used by</th></tr></thead>
         <tbody>
+          <tr><td><a class="doc-table-ref" href="#ref-res-02">RES-02</a></td><td>ReceiptModel object fields (response)</td><td class="ref-loc"><code>ReceiptModel</code> in transaction, reprint, card status and query transaction responses</td></tr>
         </tbody>
       </table>
       <div class="table-label" style="margin-top:20px;">Transaction — field enums</div>
@@ -3452,6 +3605,7 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <tr><td><a class="doc-table-ref" href="#ref-enum-10">ENUM-10</a></td><td><code>Mode</code> field values</td><td class="ref-loc"><a class="doc-table-ref" href="#merchantlist">Get Merchant List</a> → <code>Mode</code></td></tr>
           <tr><td><a class="doc-table-ref" href="#ref-enum-11">ENUM-11</a></td><td><code>FuncType</code> field values</td><td class="ref-loc"><a class="doc-table-ref" href="#searchtransaction">Search Transaction</a> → <code>FuncType</code></td></tr>
           <tr><td><a class="doc-table-ref" href="#ref-enum-12">ENUM-12</a></td><td><code>Status</code> and <code>StatusText</code> field values</td><td class="ref-loc"><a class="doc-table-ref" href="#overview-syncasync">Sync vs Async</a>, <a class="doc-table-ref" href="#querytransaction">Query Transaction</a></td></tr>
+          <tr><td><a class="doc-table-ref" href="#ref-enum-13">ENUM-13</a></td><td><code>iAccountTypeCode</code> field values</td><td class="ref-loc"><code>iAccountTypeCode</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -3467,6 +3621,25 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
 
         <div class="timeline-item">
           <div class="timeline-dot latest"></div>
+          <div class="timeline-header">
+            <span class="timeline-version">QA_1.3.29</span>
+            <span class="timeline-date">2026/12/28</span>
+            <span class="timeline-author">by Huy Nguyen</span>
+          </div>
+          <div class="timeline-notes">
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Request field <code>DisablePrinting</code> is renamed to <code>IsPrintDisabled</code> on all endpoints. The old name is ignored, so receipts print until the POS app sends the new name</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span><code>iAccountType</code> is now <code>int</code> and returns <code>-1</code> when the account type is unknown</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span><code>szAuthorizationResponseCode</code> returns <code>"N/A"</code> when there is no response code; <code>iCardType</code> is always returned</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Query Transaction — <code>Transaction</code> is also returned during signature stages (<code>Status</code> 10, 11, 12); earlier sessions return their stored receipt data</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <code>WithReceiptModel</code> request field and <code>ReceiptModel</code> response object (Table RES-02)</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <code>CustomerReceiptPrintOption</code> and <code>MerchantReceiptPrintOption</code> on transaction / APM request (Table REQ-03)</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add transaction response fields <code>iAccountTypeCode</code>, <code>fOffline</code>, <code>wszMerchantIDNumber</code>, <code>wszTerminalIDNumber</code>, <code>szCardType</code>, <code>szAID</code>, <code>szRID</code>, <code>szPIX</code>, <code>szTVR</code>, <code>szTSI</code>, <code>szATC</code>, <code>szARQC</code> / <code>szTC</code> / <code>szAAC</code></span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add TMS setting <code>PosIntegrationSetup.PosSameDeviceOnly</code> (Device mode)</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
           <div class="timeline-header">
             <span class="timeline-version">QA_1.3.28</span>
             <span class="timeline-date">2026/07/14</span>
