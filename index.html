@@ -3475,11 +3475,11 @@ pre.hljs { border-radius: 6px; font-size: 11.5px; padding: 12px 14px; overflow-x
           <div class="timeline-notes">
             <span class="cl-badge new"><span class="cl-badge-type">NEW</span>API v1.2.28 developer doc — dual boolean encoding (TMS-controlled <code>"0"/"1"</code> or <code>true</code>/<code>false</code>)</span>
             <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <code>getAllowedTransactions</code>, <code>apmtransaction</code> (8 APM <code>TxnType</code> values; dedicated request, shared transaction response)</span>
-            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <code>IsPrintDisabled</code> on transaction / APM request; Offline Transmission, Query Store Transaction (<code>OrderID</code> body lookup), Dump Logs</span>
+            <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add <code>DisablePrinting</code> on transaction / APM request; Offline Transmission, Query Store Transaction (<code>OrderID</code> body lookup), Dump Logs</span>
             <span class="cl-badge new"><span class="cl-badge-type">NEW</span>Add server TLS validation handler guide</span>
             <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Query Store Transaction — lookup by request-body <code>OrderID</code> (not URI <code>sessionId</code>); full request/response aligned to code</span>
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Settlement — document <code>IsPrintDisabled</code>; card-status and search field tables aligned to code</span>
-            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Reprint — request fields aligned to payment-app usage (<code>lszApprovalCode</code>, <code>lszSTAN</code>, <code>OriginalTxnRef</code>, <code>ReceiptType</code>, <code>IsPrintDisabled</code>)</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Settlement — document <code>DisablePrinting</code>; card-status and search field tables aligned to code</span>
+            <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Reprint — request fields aligned to payment-app usage (<code>lszApprovalCode</code>, <code>lszSTAN</code>, <code>OriginalTxnRef</code>, <code>ReceiptType</code>, <code>DisablePrinting</code>)</span>
             <span class="cl-badge changed"><span class="cl-badge-type">CHANGED</span>Card Status Check — remove print-option fields; add <code>Application</code>, <code>QueryCardType</code>, <code>PurchaseAnalysisData</code>, receipt/print controls from code</span>
             <span class="cl-badge changed"><span class="cl-badge-type">NOTE</span>Per-wallet APM sub-sections (CentraPay, DirectPay, Alipay, WeChat) deferred — covered under single <code>apmtransaction</code> section</span>
           </div>
